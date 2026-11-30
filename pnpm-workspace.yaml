@@ -1,0 +1,5 @@
+packages:
+  - .
+  - vendor/app-api
+allowBuilds:
+  esbuild: true

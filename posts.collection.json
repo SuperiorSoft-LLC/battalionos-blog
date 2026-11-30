@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "slug": "posts",
+  "label": "Posts",
+  "labelSingular": "Post",
+  "titleField": "title",
+  "fields": [
+    { "name": "title", "type": "text", "label": "Title", "required": true, "maxLength": 160 },
+    { "name": "slug", "type": "text", "label": "Slug", "unique": true, "slugFrom": "title", "maxLength": 80,
+      "pattern": "[a-z0-9]+(-[a-z0-9]+)*", "patternMessage": "Slug is lowercase letters, digits and single dashes", "hint": "Left empty, it is made from the title." },
+    { "name": "excerpt", "type": "multiline", "label": "Excerpt", "maxLength": 300, "rows": 3 },
+    { "name": "body", "type": "markdown", "label": "Body", "required": true, "rows": 12, "hint": "Markdown: # heading, **bold**, *italic*, [link](https://...), - list" },
+    { "name": "status", "type": "select", "label": "Status", "required": true, "options": [{ "value": "draft", "label": "Draft" }, { "value": "published", "label": "Published" }] },
+    { "name": "publishedAt", "type": "date", "label": "Published on", "hint": "Set when the post is first published." },
+    { "name": "author", "type": "relation", "label": "Author", "collection": "authors" },
+    { "name": "tags", "type": "tags", "label": "Tags", "maxItems": 8, "maxLength": 30 },
+    { "name": "cover", "type": "url", "label": "Cover image", "hint": "An image address (https://...)." }
+  ]
+}

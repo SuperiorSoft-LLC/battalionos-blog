@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+// Blog: two collections (posts, authors) on @battalion/crud. The person is picked from the authors collection ("Acting
+// as"); their role becomes a `can` policy that the SDK applies to the stores and the views. Three pages: the public
+// reader (published posts only), the posts admin, and the authors admin (admins only).
+import { CollectionProvider, RelationSourceProvider, storesRelationSource, type CrudRecord } from "@battalion/crud";
+import type { Bos } from "@battalionos/app-api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AuthorsAdmin, PostsAdmin } from "./Admin";
+import { authors, authorsCan, keepDefinitions, makeStores, posts, postsCan, roleOf, seedIfEmpty } from "./blog";
+import { Reader } from "./Reader";
+import { guardStore, PolicyProvider } from "./ext/access";
+import { EXT_KINDS } from "./ext/kinds";
+
+type Page = "read" | "posts" | "authors";
+
+export function App({ bos }: { bos: Bos | undefined }) {
+  const userRef = useRef<CrudRecord | undefined>(undefined);
+  const stores = useMemo(
+    () => makeStores(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, () => userRef.current),
+    [bos],
+  );
+  const [people, setPeople] = useState<CrudRecord[]>();
+  const [failed, setFailed] = useState<string>();
+  const [userId, setUserId] = useState<string>();
+  const [page, setPage] = useState<Page>("read");
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      if (bos) await keepDefinitions((c, a) => bos.call(c, a));
+      await seedIfEmpty(stores);
+      const list = (await stores.authors.list()).records;
+      if (!live) return;
+      setPeople(list);
+      setUserId((id) => id ?? list.find((p) => p.role === "admin")?.id ?? list[0]?.id);
+    })().catch((e: Error) => live && setFailed(e.message));
+    return () => {
+      live = false;
+    };
+  }, [bos, stores]);
+
+  const user = people?.find((p) => p.id === userId);
+  userRef.current = user;
+  const role = roleOf(user);
+  const canPosts = useMemo(() => postsCan(user), [user]);
+  const canAuthors = useMemo(() => authorsCan(user), [user]);
+  const postsStore = useMemo(() => guardStore(stores.posts, canPosts), [stores, canPosts]);
+  const authorsStore = useMemo(() => guardStore(stores.authors, canAuthors), [stores, canAuthors]);
+  const relations = useMemo(() => storesRelationSource({ authors: { collection: authors, store: stores.authors } }), [stores]);
+  const shown: Page = page === "authors" && role !== "admin" ? "read" : page;
+
+  return (
+    <div className="blog" data-role={role}>
+      <header className="blog-top">
+        <h1>Blog</h1>
+        <nav className="blog-tabs" aria-label="Pages">
+          <Tab on={shown === "read"} onClick={() => setPage("read")}>Read</Tab>
+          <Tab on={shown === "posts"} onClick={() => setPage("posts")}>Manage posts</Tab>
+          {role === "admin" && <Tab on={shown === "authors"} onClick={() => setPage("authors")}>Authors</Tab>}
+        </nav>
+        <label className="blog-as">
+          <span>Acting as</span>
+          <select className="bcrud-input" value={userId ?? ""} onChange={(e) => setUserId(e.target.value)} disabled={!people?.length} aria-label="Acting as">
+            {people?.map((p) => (
+              <option key={p.id} value={p.id}>
+                {String(p.name)} ({String(p.role)})
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      {failed && <p className="bcrud-banner" role="alert">{failed}</p>}
+      {!people && !failed && <p className="bcrud-muted">Loading…</p>}
+      {people && (
+        <RelationSourceProvider source={relations}>
+          {shown === "authors" ? (
+            <PolicyProvider can={canAuthors}>
+            <CollectionProvider collection={authors} store={authorsStore}>
+              <AuthorsAdmin onChanged={() => void stores.authors.list().then((r) => setPeople(r.records))} />
+            </CollectionProvider>
+            </PolicyProvider>
+          ) : (
+            <PolicyProvider can={canPosts}>
+            <CollectionProvider collection={posts} store={postsStore} kinds={EXT_KINDS}>
+              {shown === "read" ? <Reader /> : <PostsAdmin role={role} />}
+            </CollectionProvider>
+            </PolicyProvider>
+          )}
+        </RelationSourceProvider>
+      )}
+    </div>
+  );
+}
+
+function Tab({ on, onClick, children }: { on: boolean; onClick(): void; children: string }) {
+  return (
+    <button type="button" className={on ? "blog-tab blog-tab-on" : "blog-tab"} aria-current={on ? "page" : undefined} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
