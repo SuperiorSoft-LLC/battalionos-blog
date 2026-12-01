@@ -112,6 +112,13 @@ describe("the app", () => {
     // editor: all, edits others' posts
     await actAs("editor");
     expect(el.querySelector(".bcrud-pager")?.textContent).toContain("Page 1 of 2");
+    // Published only (one page): the default order is creation time, and the seed's posts can share a millisecond,
+    // so which page "Hello, world" lands on in the full list is not fixed.
+    const filter = el.querySelector('select[aria-label="Filter by status"]') as HTMLSelectElement;
+    await act(async () => {
+      filter.value = "published";
+      filter.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     await pick("Hello, world");
     expect(button("Edit")).toBeDefined();
   });
@@ -150,5 +157,30 @@ describe("the app", () => {
     expect(detail.textContent).toContain("a-brand-new-post");
     expect(detail.textContent).toContain("Ada Admin");
     expect(detail.querySelector("time")?.getAttribute("datetime")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it("opens create, edit and the delete confirm in a dialog; Esc closes it, a confirmed delete removes the post", async () => {
+    await act(async () => root.render(<App bos={bos()} />));
+    await settle();
+    await act(async () => button("Manage posts")!.click());
+    await settle();
+    const dialog = () => el.querySelector('[role="dialog"]');
+    await act(async () => button("New post")!.click());
+    expect(dialog()?.querySelector("form.bcrud-create")).not.toBeNull();
+    expect(dialog()?.getAttribute("aria-modal")).toBe("true");
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(dialog()).toBeNull();
+    const row = () => [...el.querySelectorAll("tr[data-record]")].find((r) => r.textContent!.includes("Editor's draft roadmap")) as HTMLElement | undefined;
+    await act(async () => row()!.click());
+    await act(async () => button("Edit")!.click());
+    expect(dialog()?.querySelector("form.bcrud-edit")).not.toBeNull();
+    await act(async () => (dialog()!.querySelector('button[aria-label="Close"]') as HTMLButtonElement).click());
+    expect(dialog()).toBeNull();
+    await act(async () => button("Delete")!.click());
+    expect(dialog()?.querySelector('[role="alertdialog"]')?.textContent).toContain("Editor's draft roadmap");
+    await act(async () => ([...dialog()!.querySelectorAll("button")].find((b) => b.textContent === "Delete") as HTMLButtonElement).click());
+    await settle();
+    expect(dialog()).toBeNull();
+    expect(row()).toBeUndefined();
+    expect(el.querySelector(".blog-shown")?.textContent).toBe("8 shown");
   });
 });

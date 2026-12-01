@@ -10,6 +10,7 @@ import { authors, authorsCan, keepDefinitions, makeStores, posts, postsCan, role
 import { Reader } from "./Reader";
 import { guardStore, PolicyProvider } from "./ext/access";
 import { EXT_KINDS } from "./ext/kinds";
+import { Avatar, Mark } from "./ui";
 
 type Page = "read" | "posts" | "authors";
 
@@ -52,25 +53,32 @@ export function App({ bos }: { bos: Bos | undefined }) {
   return (
     <div className="blog" data-role={role}>
       <header className="blog-top">
-        <h1>Blog</h1>
+        <div className="blog-brand">
+          <Mark />
+          <h1>Blog</h1>
+        </div>
         <nav className="blog-tabs" aria-label="Pages">
           <Tab on={shown === "read"} onClick={() => setPage("read")}>Read</Tab>
           <Tab on={shown === "posts"} onClick={() => setPage("posts")}>Manage posts</Tab>
           {role === "admin" && <Tab on={shown === "authors"} onClick={() => setPage("authors")}>Authors</Tab>}
         </nav>
         <label className="blog-as">
-          <span>Acting as</span>
-          <select className="bcrud-input" value={userId ?? ""} onChange={(e) => setUserId(e.target.value)} disabled={!people?.length} aria-label="Acting as">
-            {people?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {String(p.name)} ({String(p.role)})
-              </option>
-            ))}
-          </select>
+          <span className="blog-as-label">Acting as</span>
+          <span className="blog-as-field">
+            <Avatar name={user ? String(user.name) : undefined} size="sm" />
+            <select className="bcrud-input bl-select" value={userId ?? ""} onChange={(e) => setUserId(e.target.value)} disabled={!people?.length} aria-label="Acting as">
+              {people?.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {String(p.name)} ({String(p.role)})
+                </option>
+              ))}
+            </select>
+          </span>
         </label>
       </header>
+      <main className="blog-main">
       {failed && <p className="bcrud-banner" role="alert">{failed}</p>}
-      {!people && !failed && <p className="bcrud-muted">Loading…</p>}
+      {!people && !failed && <div className="blog-state" role="status"><span className="blog-spinner" aria-hidden="true" />Loading…</div>}
       {people && (
         <RelationSourceProvider source={relations}>
           {shown === "authors" ? (
@@ -88,6 +96,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           )}
         </RelationSourceProvider>
       )}
+      </main>
     </div>
   );
 }

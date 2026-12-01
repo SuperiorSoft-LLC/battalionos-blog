@@ -4,6 +4,10 @@ A throwaway blog prototype on `@battalion/crud` as it is (vendored unchanged in 
 a public reader, a posts admin, an authors admin, and four roles (admin, editor, author, viewer; pick one with
 "Acting as"). What the SDK lacks is built as generic modules in `src/ext/`; see GAPS.md.
 
+Look (0.2.0): plain CSS tokens (`--bl-*` in `src/styles.css`, light and dark; the OS theme through `followOsTheme`, the
+browser's outside the OS), Inter, the small view pieces (avatar, cover tile, status chip, dialog) in `src/ui.tsx`.
+Create, edit and the delete confirm open in a dialog; the SDK's views are skinned through their `--bcrud-*` variables.
+
     pnpm install
     pnpm test && pnpm typecheck
     pnpm dev        # a browser, on the SDK's local backend
