@@ -1,7 +1,7 @@
 {
   "name": "battalion-blog",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "Apache-2.0",
   "description": "Throwaway prototype: a blog on @battalion/crud as it is (vendored), with the missing pieces as generic modules in src/ext.",

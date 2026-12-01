@@ -17,6 +17,7 @@ export default defineConfig({
       closeBundle() {
         mkdirSync("dist-app", { recursive: true });
         copyFileSync("app.json", "dist-app/app.json");
+        copyFileSync("icon.png", "dist-app/icon.png");
       },
     },
   ],
