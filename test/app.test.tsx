@@ -183,4 +183,23 @@ describe("the app", () => {
     expect(row()).toBeUndefined();
     expect(el.querySelector(".blog-shown")?.textContent).toBe("8 shown");
   });
+  it("opens Authors without a render loop and lists the authors", async () => {
+    const b = bos();
+    let lists = 0;
+    const call = b.call.bind(b);
+    (b as { call: typeof b.call }).call = (c, a) => {
+      if (String(c).includes("list")) lists++;
+      return call(c, a);
+    };
+    await act(async () => root.render(<App bos={b} />));
+    await settle();
+    await act(async () => button("Authors")!.click());
+    await settle();
+    const before = lists;
+    await settle();
+    expect(lists - before).toBe(0); // quiet once open: no list after list
+    const names = [...el.querySelectorAll("tbody tr")].map((r) => r.textContent);
+    expect(names.length).toBeGreaterThan(1);
+    expect(names.join()).toContain("Editor");
+  });
 });

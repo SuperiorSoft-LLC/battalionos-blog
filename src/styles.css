@@ -398,3 +398,9 @@ body { margin: 0; background: var(--bl-bg); color: var(--bl-fg); font: 14px/20px
   .blog .bcrud-filter { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .bl-scrim, .bl-modal, .blog-spinner, .blog-card-cover .bl-cover, .blog-card-arrow { animation: none; transition: none; } }
+
+/* Authors (BLOG-3): the posts admin's table and detail; a role chip coloured by role, the person's avatar on top. */
+.bl-chip[data-role="admin"] .bl-chip-dot { background: var(--bl-brand); }
+.bl-chip[data-role="editor"] .bl-chip-dot { background: var(--bl-ok-dot); }
+.bl-chip[data-role="author"] .bl-chip-dot { background: var(--bl-warn-dot); }
+.blog-person-head { display: flex; align-items: center; gap: 12px; }

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The admin pages. Posts: a table filtered by status (the SDK's `where`), and beside it the chosen post with Edit and
 // Delete; create, edit and the delete confirm open in a dialog. Which buttons show is the provider's `can` (the person's
-// role); the SDK's guarded store refuses the same actions, so hiding a button is never the only guard. Authors: the
-// SDK's ManageView as it is.
+// role); the SDK's guarded store refuses the same actions, so hiding a button is never the only guard. Authors: the same
+// table, avatar and dialog patterns.
 import {
-  columnsOf, CreateView, DeleteView, EditView, ManageView, RecordDetail, recordTitle, TableView, useCollection, useRecordList,
+  columnsOf, CreateView, DeleteView, EditView, RecordDetail, recordTitle, TableView, useCollection, useRecordList,
   type CrudRecord,
 } from "@battalion/crud";
 import { useEffect, useMemo, useState } from "react";
@@ -134,9 +134,73 @@ export function PostsAdmin({ role }: { role: Role }) {
   );
 }
 
-/** The authors collection with the SDK's own page; the app's person picker follows its changes. */
+/** The authors collection in the posts admin's look: a table with avatars, the chosen person beside it, and create, edit
+ * and the delete confirm in a dialog. The app's person picker follows its changes. */
 export function AuthorsAdmin({ onChanged }: { onChanged(): void }) {
-  const { records } = useCollection();
+  const { collection, records } = useCollection();
   useEffect(() => onChanged(), [records]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <ManageView />;
+  const list = useRecordList({ pageSize: 8 });
+  const columns = useMemo(() => columnsOf(collection), [collection]);
+  const cells = useMemo(
+    () => ({
+      name: (r: CrudRecord) => <span className="blog-cell-person"><Avatar name={String(r.name ?? "")} size="sm" />{String(r.name ?? "")}</span>,
+      role: (r: CrudRecord) => <span className="bl-chip" data-role={String(r.role)}><span className="bl-chip-dot" aria-hidden="true" />{ROLE_LABEL[String(r.role)] ?? String(r.role)}</span>,
+    }),
+    [],
+  );
+  const [sel, setSel] = useState<string>();
+  const [mode, setMode] = useState<Mode>("view");
+  const current = records.find((r) => r.id === sel);
+  const open = (id: string | undefined, m: Mode = "view") => (setSel(id), setMode(m));
+  return (
+    <div className="blog-admin blog-authors">
+      <div className="blog-admin-main">
+        <div className="blog-toolbar">
+          <span className="bcrud-muted blog-shown">{list.matched} {list.matched === 1 ? "author" : "authors"}</span>
+          <button type="button" className="bcrud-button bcrud-primary bl-btn-icon blog-new" onClick={() => open(sel, "new")}>
+            <Icon name="plus" />New author
+          </button>
+        </div>
+        <TableView list={list} columns={columns} cells={cells} selectedId={sel} onSelect={(r) => open(r.id)} empty="No authors yet." />
+      </div>
+      <aside className="blog-admin-side">
+        {!current ? (
+          <div className="bcrud-card blog-side-empty">
+            <span className="bl-modal-icon" data-tone="brand"><Icon name="info" /></span>
+            <strong>No author chosen</strong>
+            <p className="bcrud-muted">Choose an author in the table, or add a new one.</p>
+          </div>
+        ) : (
+          <section className="bcrud-card blog-detail" aria-label="Chosen author">
+            <header className="blog-detail-head blog-person-head">
+              <Avatar name={String(current.name ?? "")} size="lg" />
+              <h2 className="bcrud-title">{recordTitle(collection, current)}</h2>
+            </header>
+            <RecordDetail record={current} />
+            <div className="bcrud-actions">
+              <button type="button" className="bcrud-button bl-btn-icon" onClick={() => setMode("edit")}><Icon name="edit" size={18} />Edit</button>
+              <button type="button" className="bcrud-button bcrud-danger-outline bl-btn-icon" onClick={() => setMode("delete")}><Icon name="trash" size={18} />Delete</button>
+            </div>
+          </section>
+        )}
+      </aside>
+      {mode === "new" && (
+        <Modal title="New author" sub="A person who can act on the blog." icon="plus" onClose={() => setMode("view")}>
+          <CreateView heading={false} onCreated={(r) => open(r.id)} initial={{ role: "author" }} />
+        </Modal>
+      )}
+      {mode === "edit" && current && (
+        <Modal title="Edit author" sub={recordTitle(collection, current)} icon="edit" onClose={() => setMode("view")}>
+          <EditView heading={false} record={current} onSaved={() => setMode("view")} onCancel={() => setMode("view")} />
+        </Modal>
+      )}
+      {mode === "delete" && current && (
+        <Modal icon="trash" tone="danger" label="Delete author" onClose={() => setMode("view")}>
+          <DeleteView record={current} onDeleted={() => open(undefined)} onCancel={() => setMode("view")} />
+        </Modal>
+      )}
+    </div>
+  );
 }
+
+const ROLE_LABEL: Record<string, string> = { admin: "Admin", editor: "Editor", author: "Author", viewer: "Viewer" };

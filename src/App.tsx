@@ -43,8 +43,11 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const user = people?.find((p) => p.id === userId);
   userRef.current = user;
   const role = roleOf(user);
-  const canPosts = useMemo(() => postsCan(user), [user]);
-  const canAuthors = useMemo(() => authorsCan(user), [user]);
+  // The policies follow who the person is (id and role), not the record object: a re-read of the authors hands back new
+  // objects, and a new policy would make new guarded stores, a reload, a re-read, and so on forever (BLOG-3).
+  const userKey = user ? `${user.id}|${String(user.role)}` : "";
+  const canPosts = useMemo(() => postsCan(userRef.current), [userKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const canAuthors = useMemo(() => authorsCan(userRef.current), [userKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const postsStore = useMemo(() => guardStore(stores.posts, canPosts), [stores, canPosts]);
   const authorsStore = useMemo(() => guardStore(stores.authors, canAuthors), [stores, canAuthors]);
   const relations = useMemo(() => storesRelationSource({ authors: { collection: authors, store: stores.authors } }), [stores]);
@@ -84,7 +87,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           {shown === "authors" ? (
             <PolicyProvider can={canAuthors}>
             <CollectionProvider collection={authors} store={authorsStore}>
-              <AuthorsAdmin onChanged={() => void stores.authors.list().then((r) => setPeople(r.records))} />
+              <AuthorsAdmin onChanged={() => void stores.authors.list().then((r) => setPeople((old) => (sameRecords(old, r.records) ? old : r.records)))} />
             </CollectionProvider>
             </PolicyProvider>
           ) : (
@@ -99,6 +102,11 @@ export function App({ bos }: { bos: Bos | undefined }) {
       </main>
     </div>
   );
+}
+
+/** Same records with the same values: keeps the old array so an unchanged re-read renders nothing. */
+function sameRecords(a: CrudRecord[] | undefined, b: CrudRecord[]): boolean {
+  return !!a && a.length === b.length && a.every((r, i) => JSON.stringify(r) === JSON.stringify(b[i]));
 }
 
 function Tab({ on, onClick, children }: { on: boolean; onClick(): void; children: string }) {
