@@ -19,6 +19,7 @@ const PATHS: Record<string, ReactNode> = {
   trash: <path d="M3 6h18M8 6V4h8v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m5 5v6m4-6v6" />,
   file: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8M8 17h5" />,
   lock: <path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5Z" />,
+  unlock: <path d="M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5Z" />,
   info: <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-6v-4m0-4h.01" />,
 };
 

@@ -50,6 +50,7 @@ describe("the slug field", () => {
     i.dispatchEvent(new Event("input", { bubbles: true }));
   });
   const lock = () => el.querySelector(".bl-slug-lock") as HTMLButtonElement;
+  const hint = () => el.querySelector("[data-testid=slug-hint]") as HTMLElement;
   const click = (b: HTMLElement) => act(async () => b.click());
 
   async function mount(seed: Partial<CrudRecord>[], edit?: number) {
@@ -70,6 +71,7 @@ describe("the slug field", () => {
     expect(input("slug").readOnly).toBe(true);
     expect(lock().getAttribute("aria-label")).toBe("Unlock to edit the slug");
     expect(lock().title).toBe("Unlock to edit the slug");
+    expect(hint().textContent).toBe("Made from the title. Unlock it to write your own.");
     await type("title", "Hello, Wörld");
     expect(input("slug").value).toBe("hello-world");
     await type("title", "Another one");
@@ -81,6 +83,9 @@ describe("the slug field", () => {
     await type("title", "First title");
     await click(lock());
     expect(input("slug").readOnly).toBe(false);
+    expect(lock().getAttribute("aria-label")).toBe("Lock the slug to the title");
+    expect(lock().title).toBe("Lock the slug to the title");
+    expect(hint().textContent).toBe("Your own address. Lock it to make it from the title again.");
     await type("slug", "My Own  Slug-");
     expect(input("slug").value).toBe("my-own-slug-");
     await act(async () => { input("slug").dispatchEvent(new FocusEvent("focusout", { bubbles: true })); });

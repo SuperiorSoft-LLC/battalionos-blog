@@ -56,8 +56,9 @@ export function SlugInput(p: FieldInputProps) {
   const isTaken = (s: string) => records.some((r) => r.id !== p.recordId && String(r.slug ?? "").toLowerCase() === s.toLowerCase());
   const clash = value !== "" && isTaken(value);
   const suggestion = clash ? freeSlug(value, isTaken) : "";
-  const label = locked ? "Unlock to edit the slug" : "Lock the slug to follow the title";
-  const describedBy = [p.error ? `${p.id}-error` : undefined, clash ? `${p.id}-taken` : undefined, frozen ? `${p.id}-warn` : undefined].filter(Boolean).join(" ") || undefined;
+  const label = locked ? "Unlock to edit the slug" : "Lock the slug to the title";
+  const hint = locked ? "Made from the title. Unlock it to write your own." : "Your own address. Lock it to make it from the title again.";
+  const describedBy = [`${p.id}-hint`, p.error ? `${p.id}-error` : undefined, clash ? `${p.id}-taken` : undefined, frozen ? `${p.id}-warn` : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="bl-slug">
@@ -69,9 +70,10 @@ export function SlugInput(p: FieldInputProps) {
           onBlur={() => { if (!locked && value) { const s = slugify(value); if (s !== value) p.onChange(s); } }}
         />
         <button type="button" className="bcrud-button bl-slug-lock" aria-label={label} title={label} aria-pressed={!locked} disabled={p.disabled} onClick={toggle}>
-          <Icon name={locked ? "lock" : "edit"} size={18} />
+          <Icon name={locked ? "lock" : "unlock"} size={18} />
         </button>
       </div>
+      <p className="bcrud-hint" id={`${p.id}-hint`} data-testid="slug-hint">{hint}</p>
       {frozen && <p className="bcrud-hint" id={`${p.id}-warn`}>Changing the slug changes the post's address.</p>}
       {clash && (
         <p className="bcrud-error-line" id={`${p.id}-taken`} role="status" data-testid="slug-taken">
