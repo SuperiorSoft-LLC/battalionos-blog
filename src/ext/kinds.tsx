@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Three field kinds registered through the SDK's own extension point (`kinds={...}`, `checksOf`, `rulesOf`), so the
-// SDK is used as it is: `markdown` (rendered safely, markdown.ts), `tags` (a list of labels) and `url` (an http(s)
+// Field kinds registered through the SDK's own extension point (`kinds={...}`, `checksOf`, `rulesOf`), so the
+// SDK is used as it is: `richtext` (a Lexical WYSIWYG editor, richtext/), `markdown` (rendered safely, markdown.ts), `tags` (a list of labels) and `url` (an http(s)
 // address, e.g. an image). Candidates for the SDK's built-in kinds (GAPS.md #4, #5, #8).
 import { BUILTIN_KINDS, type FieldCheck, type FieldDisplayProps, type FieldInputProps, type FieldKind, type OptionRule } from "@battalion/crud";
 import { renderMarkdown } from "./markdown";
+import { richtextKind } from "./richtext/kind";
 
 const label = (d: { label?: string; name: string }) => d.label ?? d.name;
 const Empty = () => <span className="bcrud-empty">—</span>;
@@ -82,4 +83,4 @@ export function UrlDisplay({ value }: FieldDisplayProps) {
 export const urlKind: FieldKind = { check: urlCheck, Input: UrlInput, Display: UrlDisplay };
 
 /** The kinds of this module, for `kinds={EXT_KINDS}` and `checksOf({...BUILTIN_KINDS, ...EXT_KINDS})`. */
-export const EXT_KINDS: Readonly<Record<string, FieldKind>> = { markdown: markdownKind, tags: tagsKind, url: urlKind };
+export const EXT_KINDS: Readonly<Record<string, FieldKind>> = { markdown: markdownKind, richtext: richtextKind, tags: tagsKind, url: urlKind };

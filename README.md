@@ -8,6 +8,9 @@ Look (0.2.0): plain CSS tokens (`--bl-*` in `src/styles.css`, light and dark; th
 browser's outside the OS), Inter, the small view pieces (avatar, cover tile, status chip, dialog) in `src/ui.tsx`.
 Create, edit and the delete confirm open in a dialog; the SDK's views are skinned through their `--bcrud-*` variables.
 
+Post body (0.3.0): a Lexical WYSIWYG editor (`src/ext/richtext/`), stored as the editor's JSON and rendered to safe
+HTML; older Markdown posts are converted when opened, their Markdown kept on the value.
+
     pnpm install
     pnpm test && pnpm typecheck
     pnpm dev        # a browser, on the SDK's local backend
