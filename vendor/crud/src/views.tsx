@@ -184,6 +184,8 @@ export function CreateView({ onCreated, submitLabel, initial, heading = true }: 
               error={errors[def.name]}
               disabled={busy}
               onChange={(v) => setValues((old) => ({ ...old, [def.name]: v }))}
+              values={values}
+              setValue={(name, v) => setValues((old) => ({ ...old, [name]: v }))}
             />
           </FieldRow>
         );

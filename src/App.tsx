@@ -2,6 +2,7 @@
 // Blog: two collections (posts, authors) on @battalion/crud. The person is picked from the authors collection ("Acting
 // as"); their role becomes a `can` policy that the SDK applies to the stores and the views. Four pages: the public
 // reader (published posts only), the posts admin, and for admins the authors admin and the settings (the post editor).
+import { SlugInput, HiddenInput } from "./ext/slug";
 import { CollectionProvider, RelationSourceProvider, storesRelationSource, type CrudRecord } from "@battalion/crud";
 import type { Bos } from "@battalionos/app-api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -15,6 +16,8 @@ import { EDITOR_SETTING, Settings } from "./Settings";
 import { Avatar, Mark } from "./ui";
 
 type Page = "read" | "posts" | "authors" | "settings";
+
+const SLUG_INPUTS = { slug: SlugInput, slugLocked: HiddenInput };
 
 export function App({ bos }: { bos: Bos | undefined }) {
   const userRef = useRef<CrudRecord | undefined>(undefined);
@@ -118,7 +121,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           ) : (
             <PolicyProvider can={canPosts}>
             <RichTextEditorsProvider plugins={DEFAULT_EDITOR_PLUGINS} choose={chooseForField}>
-            <CollectionProvider collection={posts} store={postsStore} kinds={EXT_KINDS}>
+            <CollectionProvider collection={posts} store={postsStore} kinds={EXT_KINDS} inputs={SLUG_INPUTS}>
               {shown === "read" ? <Reader /> : <PostsAdmin role={role} />}
             </CollectionProvider>
             </RichTextEditorsProvider>

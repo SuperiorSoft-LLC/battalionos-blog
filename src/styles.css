@@ -477,3 +477,11 @@ body { margin: 0; background: var(--bl-bg); color: var(--bl-fg); font: 14px/20px
 .blog-settings-option-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 20px; }
 .blog-settings-option-text strong { display: flex; align-items: center; gap: 8px; color: var(--bl-fg); font-weight: 600; }
 .blog-settings-default { font-size: 12px; line-height: 18px; padding: 0 8px; }
+
+/* Slug: the input and its lock button on one line (also at phone width). */
+.blog .bl-slug { display: grid; gap: 6px; min-width: 0; }
+.blog .bl-slug-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.blog .bl-slug-row .bcrud-input { flex: 1; }
+.blog .bl-slug-row .bcrud-input[data-locked="true"] { background-color: var(--bl-bg-subtle); color: var(--bl-fg-3); }
+.blog .bl-slug-lock { flex: none; width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; }
+.blog [data-field="slugLocked"] { display: none; }

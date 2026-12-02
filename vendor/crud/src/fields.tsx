@@ -16,6 +16,11 @@ export interface FieldInputProps {
   onChange(value: unknown): void;
   error?: string;
   disabled?: boolean;
+  /** The whole form's values, and a setter for another field, for an input that depends on a sibling (a slug follows the title). */
+  values?: Readonly<Record<string, unknown>>;
+  setValue?(name: string, value: unknown): void;
+  /** The id of the record being edited (absent on create). */
+  recordId?: string;
 }
 
 export interface FieldDisplayProps {

@@ -159,7 +159,7 @@ export function EditView({ record: ref, onSaved, onCancel, submitLabel = "Save",
         const id = `${base}-${def.name}`;
         return (
           <FieldRow key={def.name} def={def} id={id} error={s.errors[def.name]}>
-            <Input def={def} id={id} value={s.values[def.name]} error={s.errors[def.name]} disabled={s.busy} onChange={(v) => s.setValue(def.name, v)} />
+            <Input def={def} id={id} value={s.values[def.name]} error={s.errors[def.name]} disabled={s.busy} onChange={(v) => s.setValue(def.name, v)} values={s.values} setValue={s.setValue} recordId={s.record?.id} />
           </FieldRow>
         );
       })}
