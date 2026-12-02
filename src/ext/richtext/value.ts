@@ -112,3 +112,78 @@ export function richIsEmpty(v: RichValue): boolean {
     ((n.type === "text" || n.type === "code-highlight") && str(n.text).trim() !== "") || n.type === "image" || n.type === "horizontalrule" || kids(n).some(has);
   return !has(v.root);
 }
+
+// ---- to Markdown (framework-free, so a Markdown editor can convert without loading Lexical) ----
+
+const mdEsc = (s: string) => s.replace(/([\`*_[\]])/g, "\$1");
+
+function mdInline(nodes: RichNode[]): string {
+  return nodes
+    .map((n) => {
+      if (n.type === "text" || n.type === "code-highlight") {
+        const f = typeof n.format === "number" ? n.format : 0;
+        const raw = str(n.text);
+        if (raw === "") return "";
+        if (f & CODE) return "`" + raw.replace(/`/g, "'") + "`";
+        // Keep the marks inside the text's own spaces: "**bold** " not "**bold **".
+        const [, lead, core, trail] = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw)!;
+        let s = mdEsc(core!);
+        if (!s) return raw;
+        if (f & STRIKE) s = `~~${s}~~`;
+        if (f & ITALIC) s = `*${s}*`;
+        if (f & BOLD) s = `**${s}**`;
+        return lead + s + trail; // underline, sub, sup: Markdown has no mark, the text stays
+      }
+      if (n.type === "link" || n.type === "autolink") {
+        const href = safeUrl(str(n.url));
+        const t = mdInline(kids(n));
+        return href ? `[${t}](${href})` : t;
+      }
+      if (n.type === "image") {
+        const src = safeUrl(str(n.src));
+        return src ? `![${str(n.alt).replace(/[[\]]/g, "")}](${src})` : str(n.alt);
+      }
+      if (n.type === "linebreak") return "  \n";
+      if (n.type === "tab") return "\t";
+      return mdInline(kids(n));
+    })
+    .join("");
+}
+
+function mdList(n: RichNode, depth: number): string[] {
+  const ordered = n.listType === "number";
+  let i = typeof n.start === "number" ? n.start : 1;
+  const out: string[] = [];
+  for (const item of kids(n)) {
+    const nested = kids(item).filter((c) => c.type === "list");
+    const inline = kids(item).filter((c) => c.type !== "list");
+    const pad = "   ".repeat(depth);
+    if (inline.length || !nested.length) out.push(`${pad}${ordered ? `${i++}.` : "-"} ${mdInline(inline)}`);
+    for (const l of nested) out.push(...mdList(l, depth + 1));
+  }
+  return out;
+}
+
+function mdBlock(n: RichNode): string {
+  switch (n.type) {
+    case "heading": {
+      const level = /^h([1-6])$/.exec(str(n.tag))?.[1] ?? "2";
+      return `${"#".repeat(+level)} ${mdInline(kids(n))}`;
+    }
+    case "quote":
+      return mdInline(kids(n)).split("\n").map((l) => `> ${l}`).join("\n");
+    case "list":
+      return mdList(n, 0).join("\n");
+    case "code":
+      return "```\n" + kids(n).map((c) => (c.type === "linebreak" ? "\n" : c.type === "tab" ? "\t" : str(c.text))).join("") + "\n```";
+    case "horizontalrule":
+      return "***";
+    default:
+      return mdInline(kids(n));
+  }
+}
+
+/** A rich-text value as Markdown: what the Markdown editor converts it to. Underline, sub and superscript are dropped. */
+export function richToMarkdown(v: RichValue): string {
+  return kids(v.root).map(mdBlock).filter((b) => b !== "").join("\n\n");
+}

@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Blog: two collections (posts, authors) on @battalion/crud. The person is picked from the authors collection ("Acting
-// as"); their role becomes a `can` policy that the SDK applies to the stores and the views. Three pages: the public
-// reader (published posts only), the posts admin, and the authors admin (admins only).
+// as"); their role becomes a `can` policy that the SDK applies to the stores and the views. Four pages: the public
+// reader (published posts only), the posts admin, and for admins the authors admin and the settings (the post editor).
 import { CollectionProvider, RelationSourceProvider, storesRelationSource, type CrudRecord } from "@battalion/crud";
 import type { Bos } from "@battalionos/app-api";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AuthorsAdmin, PostsAdmin } from "./Admin";
 import { authors, authorsCan, keepDefinitions, makeStores, posts, postsCan, roleOf, seedIfEmpty } from "./blog";
 import { Reader } from "./Reader";
 import { guardStore, PolicyProvider } from "./ext/access";
 import { EXT_KINDS } from "./ext/kinds";
+import { DEFAULT_EDITOR_PLUGINS, RichTextEditorsProvider } from "./ext/richtext/registry";
+import { EDITOR_SETTING, Settings } from "./Settings";
 import { Avatar, Mark } from "./ui";
 
-type Page = "read" | "posts" | "authors";
+type Page = "read" | "posts" | "authors" | "settings";
 
 export function App({ bos }: { bos: Bos | undefined }) {
   const userRef = useRef<CrudRecord | undefined>(undefined);
@@ -24,6 +26,26 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const [failed, setFailed] = useState<string>();
   const [userId, setUserId] = useState<string>();
   const [page, setPage] = useState<Page>("read");
+  // The post editor (a setting in the OS's per-app store); the first plugin until the store answers.
+  const [editor, setEditor] = useState<string>(DEFAULT_EDITOR_PLUGINS[0]!.id);
+  const [savingEditor, setSavingEditor] = useState(false);
+  useEffect(() => {
+    let live = true;
+    bos?.store
+      .get<string>(EDITOR_SETTING)
+      .then((v) => live && typeof v === "string" && DEFAULT_EDITOR_PLUGINS.some((p) => p.id === v) && setEditor(v))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [bos]);
+  const chooseEditor = (id: string) => {
+    setEditor(id);
+    if (!bos) return;
+    setSavingEditor(true);
+    bos.store.set(EDITOR_SETTING, id).catch((e: Error) => setFailed(`The setting was not saved: ${e.message}`)).finally(() => setSavingEditor(false));
+  };
+  const chooseForField = useCallback(() => editor, [editor]);
 
   useEffect(() => {
     let live = true;
@@ -51,7 +73,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const postsStore = useMemo(() => guardStore(stores.posts, canPosts), [stores, canPosts]);
   const authorsStore = useMemo(() => guardStore(stores.authors, canAuthors), [stores, canAuthors]);
   const relations = useMemo(() => storesRelationSource({ authors: { collection: authors, store: stores.authors } }), [stores]);
-  const shown: Page = page === "authors" && role !== "admin" ? "read" : page;
+  const shown: Page = (page === "authors" || page === "settings") && role !== "admin" ? "read" : page;
 
   return (
     <div className="blog" data-role={role}>
@@ -64,6 +86,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           <Tab on={shown === "read"} onClick={() => setPage("read")}>Read</Tab>
           <Tab on={shown === "posts"} onClick={() => setPage("posts")}>Manage posts</Tab>
           {role === "admin" && <Tab on={shown === "authors"} onClick={() => setPage("authors")}>Authors</Tab>}
+          {role === "admin" && <Tab on={shown === "settings"} onClick={() => setPage("settings")}>Settings</Tab>}
         </nav>
         <label className="blog-as">
           <span className="blog-as-label">Acting as</span>
@@ -84,7 +107,9 @@ export function App({ bos }: { bos: Bos | undefined }) {
       {!people && !failed && <div className="blog-state" role="status"><span className="blog-spinner" aria-hidden="true" />Loading…</div>}
       {people && (
         <RelationSourceProvider source={relations}>
-          {shown === "authors" ? (
+          {shown === "settings" ? (
+            <Settings plugins={DEFAULT_EDITOR_PLUGINS} editor={editor} onEditor={chooseEditor} saving={savingEditor} />
+          ) : shown === "authors" ? (
             <PolicyProvider can={canAuthors}>
             <CollectionProvider collection={authors} store={authorsStore}>
               <AuthorsAdmin onChanged={() => void stores.authors.list().then((r) => setPeople((old) => (sameRecords(old, r.records) ? old : r.records)))} />
@@ -92,9 +117,11 @@ export function App({ bos }: { bos: Bos | undefined }) {
             </PolicyProvider>
           ) : (
             <PolicyProvider can={canPosts}>
+            <RichTextEditorsProvider plugins={DEFAULT_EDITOR_PLUGINS} choose={chooseForField}>
             <CollectionProvider collection={posts} store={postsStore} kinds={EXT_KINDS}>
               {shown === "read" ? <Reader /> : <PostsAdmin role={role} />}
             </CollectionProvider>
+            </RichTextEditorsProvider>
             </PolicyProvider>
           )}
         </RelationSourceProvider>

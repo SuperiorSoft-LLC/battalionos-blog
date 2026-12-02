@@ -1,58 +1,58 @@
 // SPDX-License-Identifier: Apache-2.0
-// The `richtext` field kind, registered through the SDK's own extension point like the other ext kinds: the value is
-// the Lexical editor state JSON (value.ts); the input is the WYSIWYG editor (Editor.tsx); the display is the safe HTML
-// built from the JSON. An older value that is still a Markdown string stays valid: it is shown with the Markdown
-// renderer and converted to JSON the first time the editor opens it (the Markdown is kept on the value).
+// The `richtext` field kind, registered through the SDK's own extension point like the other ext kinds. Its value is a
+// RichTextValue envelope ({editor, format, body}, contract.ts); the input is whichever editor plugin the app picks
+// (registry.tsx); the display is the safe HTML of the body's format (formats.ts), whatever editor wrote it. Older values
+// (a Markdown string, a bare Lexical state from Blog 0.3.0) stay valid and become an envelope on their next save.
 import type { FieldCheck, FieldDisplayProps, FieldInputProps, FieldKind, OptionRule } from "@battalion/crud";
-import { lazy, Suspense } from "react";
-import { renderMarkdown } from "../markdown";
-import { isRichValue, richIsEmpty, richToHtml } from "./value";
-
-// The editor (Lexical) is its own chunk, loaded when a form first shows it: the reader never downloads it.
-const RichTextEditor = lazy(() => import("./Editor").then((m) => ({ default: m.RichTextEditor })));
+import { normalizeRichText } from "./contract";
+import { RICH_FORMATS } from "./formats";
+import { EditorHost, pickEditor, useRichTextEditors } from "./registry";
 
 const label = (d: { label?: string; name: string }) => d.label ?? d.name;
 
 export const richtextCheck: FieldCheck = {
   check(def, raw) {
     if (raw === undefined || raw === null || raw === "") return {};
-    if (typeof raw === "string") {
-      const v = raw.replace(/\u0000/g, "").trim();
-      return v === "" ? {} : { value: v };
-    }
-    if (!isRichValue(raw)) return { error: `${label(def)} must be rich text` };
-    if (richIsEmpty(raw)) return {};
-    return { value: raw };
+    const v = normalizeRichText(raw);
+    const format = v && RICH_FORMATS[v.format];
+    if (!v || !format || !format.is(v.body)) return { error: `${label(def)} must be rich text` };
+    if (format.isEmpty(v.body)) return {};
+    if (typeof v.body === "string") return { value: { ...v, body: v.body.replace(/\u0000/g, "").trim() } };
+    return { value: v };
   },
 };
 
 export function RichTextInput({ def, id, value, onChange, error, disabled }: FieldInputProps) {
+  const cfg = useRichTextEditors();
   return (
-    <Suspense fallback={<div className="bl-rt bl-rt-loading" role="status">Loading the editor…</div>}>
-    <RichTextEditor
+    <EditorHost
+      plugin={pickEditor(cfg, def)}
       id={id}
-      value={value}
+      value={normalizeRichText(value)}
       onChange={onChange}
+      uploadImage={cfg.uploadImage}
       label={label(def)}
       placeholder={typeof def.placeholder === "string" ? def.placeholder : undefined}
       disabled={disabled}
       invalid={!!error}
       describedBy={error ? `${id}-error` : def.hint ? `${id}-hint` : undefined}
     />
-    </Suspense>
   );
 }
 
 export function RichTextDisplay({ value }: FieldDisplayProps) {
-  const html = isRichValue(value) ? richToHtml(value) : typeof value === "string" && value !== "" ? renderMarkdown(value) : "";
+  const v = normalizeRichText(value);
+  const format = v && RICH_FORMATS[v.format];
+  const html = v && format && format.is(v.body) ? format.toHtml(v.body) : "";
   if (!html) return <span className="bcrud-empty">—</span>;
-  // Built by a whitelist renderer that escapes every text and filters every address (value.ts, markdown.ts).
-  return <div className="bcrud-markdown bl-richtext" dangerouslySetInnerHTML={{ __html: html }} />;
+  // Built by whitelist renderers that escape every text and filter every address (value.ts, markdown.ts).
+  return <div className="bcrud-markdown bl-richtext" data-format={v!.format} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 const options: OptionRule = (f, p, problems) => {
-  if (f.placeholder !== undefined && (typeof f.placeholder !== "string" || f.placeholder.trim() === ""))
-    problems.push({ path: `${p}.placeholder`, message: "placeholder must be a non-empty string" });
+  for (const key of ["placeholder", "editor"])
+    if (f[key] !== undefined && (typeof f[key] !== "string" || (f[key] as string).trim() === ""))
+      problems.push({ path: `${p}.${key}`, message: `${key} must be a non-empty string` });
 };
 
 export const richtextKind: FieldKind = { check: richtextCheck, Input: RichTextInput, Display: RichTextDisplay, options };
