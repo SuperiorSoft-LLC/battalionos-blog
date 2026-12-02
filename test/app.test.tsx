@@ -8,6 +8,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import { makeStores, postsBeforeWrite, postsCan, seedIfEmpty } from "../src/blog";
+import { waitForEditor, writeBody } from "./richtext-helpers";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -135,6 +136,7 @@ describe("the app", () => {
     });
     expect(el.querySelector(".blog-shown")?.textContent).toBe("2 shown");
     await act(async () => button("New post")!.click());
+    await waitForEditor(() => el.querySelector("form.bcrud-create")); // the body editor loads on demand
     const form = el.querySelector("form.bcrud-create") as HTMLFormElement;
     const set = (name: string, v: string) => {
       const i = form.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLSelectElement;
@@ -144,7 +146,7 @@ describe("the app", () => {
     };
     await act(async () => {
       set("title", "Hello, World");
-      set("body", "# hi");
+      writeBody(form, "# hi"); // the body is the rich-text editor now, not a textarea
       set("status", "published");
     });
     await act(async () => form.requestSubmit());

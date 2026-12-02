@@ -9,7 +9,7 @@
     { "name": "slug", "type": "text", "label": "Slug", "unique": true, "slugFrom": "title", "maxLength": 80,
       "pattern": "[a-z0-9]+(-[a-z0-9]+)*", "patternMessage": "Slug is lowercase letters, digits and single dashes", "hint": "Left empty, it is made from the title." },
     { "name": "excerpt", "type": "multiline", "label": "Excerpt", "maxLength": 300, "rows": 3 },
-    { "name": "body", "type": "markdown", "label": "Body", "required": true, "rows": 12, "hint": "Markdown: # heading, **bold**, *italic*, [link](https://...), - list" },
+    { "name": "body", "type": "richtext", "label": "Body", "required": true, "placeholder": "Start writing your post…", "hint": "Markdown shortcuts work while typing: ## heading, - list, **bold**, [text](https://...)." },
     { "name": "status", "type": "select", "label": "Status", "required": true, "options": [{ "value": "draft", "label": "Draft" }, { "value": "published", "label": "Published" }] },
     { "name": "publishedAt", "type": "date", "label": "Published on", "hint": "Set when the post is first published." },
     { "name": "author", "type": "relation", "label": "Author", "collection": "authors" },
