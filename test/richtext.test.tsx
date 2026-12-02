@@ -13,6 +13,7 @@ import { App } from "../src/App";
 import { makeStores } from "../src/blog";
 import { RICH_NODES, RICH_TRANSFORMERS } from "../src/ext/richtext/nodes";
 import { richtextCheck } from "../src/ext/richtext/kind";
+import type { RichTextValue } from "../src/ext/richtext/contract";
 import { isRichValue, richIsEmpty, richText, richToHtml, type RichNode, type RichValue } from "../src/ext/richtext/value";
 import { waitForEditor, writeBody } from "./richtext-helpers";
 
@@ -97,12 +98,20 @@ describe("rich-text value", () => {
   });
   it("the field check: an empty editor is missing, Markdown and JSON are kept, anything else is refused", () => {
     const def = { name: "body", type: "richtext", label: "Body" } as never;
-    expect(richtextCheck.check(def, doc(el("paragraph", [])))).toEqual({});
+    const env = (body: unknown, format = "lexical", editor = format) => ({ editor, format, body });
+    expect(richtextCheck.check(def, env(doc(el("paragraph", []))))).toEqual({});
+    expect(richtextCheck.check(def, doc(el("paragraph", [])))).toEqual({}); // a bare 0.3.0 state too
     expect(richIsEmpty(doc(el("paragraph", [t("  ")])))).toBe(true);
     expect(richIsEmpty(doc(el("paragraph", [{ type: "image", src: "/a.png", alt: "", version: 1 }])))).toBe(false);
-    expect(richtextCheck.check(def, "  # hi ")).toEqual({ value: "# hi" });
+    // An older Markdown string and a 0.3.0 bare state become envelopes; the 0.3.0 Markdown source stays as `original`.
+    expect(richtextCheck.check(def, "  # hi ")).toEqual({ value: { editor: "markdown", format: "markdown", body: "# hi" } });
+    const old = { ...fromMarkdown("x"), markdown: "x" };
+    expect(richtextCheck.check(def, old)).toEqual({ value: { editor: "lexical", format: "lexical", body: { root: old.root }, original: { format: "markdown", body: "x" } } });
+    expect(richtextCheck.check(def, env("  ", "markdown"))).toEqual({});
+    expect(richtextCheck.check(def, env("{}", "lexical")).error).toMatch(/rich text/); // the body must be its format's
+    expect(richtextCheck.check(def, env("x", "html")).error).toMatch(/rich text/); // an unknown format
     const v = fromMarkdown("hello");
-    expect(richtextCheck.check(def, v)).toEqual({ value: v });
+    expect(richtextCheck.check(def, env(v))).toEqual({ value: env(v) });
     expect(richtextCheck.check(def, { root: { type: "nope" } }).error).toMatch(/rich text/);
     expect(richtextCheck.check(def, 5).error).toMatch(/rich text/);
   });
@@ -133,7 +142,7 @@ describe("the rich-text body in the app", () => {
     await act(async () => root.render(<App bos={b} />));
     await settle();
     const before = await stored(b, "Hello, world");
-    expect(typeof before.body).toBe("string"); // a seeded post is an older Markdown post
+    expect((before.body as RichTextValue).format).toBe("markdown"); // a seeded post is a Markdown post
     await act(async () => button("Manage posts")!.click());
     await settle();
     const filter = host.querySelector('select[aria-label="Filter by status"]') as HTMLSelectElement;
@@ -157,9 +166,10 @@ describe("the rich-text body in the app", () => {
     await act(async () => (dialog().querySelector("form.bcrud-edit") as HTMLFormElement).requestSubmit());
     await settle();
     const after = await stored(b, "Hello, world");
-    expect(isRichValue(after.body)).toBe(true);
-    expect((after.body as RichValue).markdown).toBe(before.body); // nothing lost
-    expect(richToHtml(after.body as RichValue)).toContain("<h2>Why a blog on the CRUD SDK</h2>");
+    const saved = after.body as RichTextValue;
+    expect([saved.editor, saved.format]).toEqual(["lexical", "lexical"]);
+    expect(saved.original).toEqual({ format: "markdown", body: (before.body as RichTextValue).body }); // nothing lost
+    expect(richToHtml(saved.body as RichValue)).toContain("<h2>Why a blog on the CRUD SDK</h2>");
     // The reader renders the saved JSON.
     await act(async () => button("Read")!.click());
     await settle();
@@ -191,8 +201,10 @@ describe("the rich-text body in the app", () => {
     await act(async () => form.requestSubmit());
     await settle();
     const rec = await stored(b, "Rich post");
-    expect(isRichValue(rec.body)).toBe(true);
-    expect((rec.body as RichValue).markdown).toBeUndefined();
+    const val = rec.body as RichTextValue;
+    expect([val.editor, val.format]).toEqual(["lexical", "lexical"]);
+    expect(isRichValue(val.body)).toBe(true);
+    expect(val.original).toBeUndefined();
     await act(async () => button("Read")!.click());
     await settle();
     const card = [...host.querySelectorAll(".blog-card-title a")].find((a) => a.textContent === "Rich post") as HTMLAnchorElement;

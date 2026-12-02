@@ -457,3 +457,23 @@ body { margin: 0; background: var(--bl-bg); color: var(--bl-fg); font: 14px/20px
   .bl-rt-placeholder { top: 14px; left: 14px; }
   .bl-rt-panel-actions, .bl-rt-panel-actions .bcrud-button { flex: 1; }
 }
+
+/* Editor plugins (BLOG-EDITOR-1, owner addition): the Markdown editor plugin, its convert step, and the settings page. */
+.blog .bl-md-input { min-height: 280px; height: 320px; resize: vertical; font: 400 14px/22px var(--bl-mono); color: var(--bl-fg-2); }
+.bl-md-convert { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--bl-brand-line); border-radius: var(--bl-radius); background: var(--bl-brand-soft); }
+.bl-md-convert-text { margin: 0; font-size: 14px; line-height: 20px; color: var(--bl-fg-2); }
+.bl-md-convert-text strong { color: var(--bl-fg); font-weight: 600; }
+.bl-md-preview { align-self: stretch; max-height: 180px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--bl-border); border-radius: var(--bl-radius); background: var(--bl-bg); color: var(--bl-fg-3); font: 12px/18px var(--bl-mono); white-space: pre-wrap; }
+.blog-settings { max-width: 720px; padding-top: 32px; }
+.blog-settings-card { display: flex; flex-direction: column; gap: 20px; }
+.blog-settings-head { display: flex; align-items: flex-start; gap: 16px; }
+.blog-settings-head .bcrud-title { margin: 0 0 4px; }
+.blog-settings-head p { margin: 0; }
+.blog-settings-options { display: grid; gap: 12px; }
+.blog-settings-option { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-lg); background: var(--bl-bg); cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+.blog-settings-option:hover { background: var(--bl-bg-hover); }
+.blog-settings-option[data-on] { border-color: var(--bl-brand); background: var(--bl-brand-soft); box-shadow: 0 0 0 1px var(--bl-brand); }
+.blog-settings-option input { margin: 3px 0 0; accent-color: var(--bl-brand); width: 16px; height: 16px; flex: none; }
+.blog-settings-option-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; line-height: 20px; }
+.blog-settings-option-text strong { display: flex; align-items: center; gap: 8px; color: var(--bl-fg); font-weight: 600; }
+.blog-settings-default { font-size: 12px; line-height: 18px; padding: 0 8px; }

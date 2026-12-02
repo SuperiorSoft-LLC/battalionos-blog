@@ -10,6 +10,8 @@ Create, edit and the delete confirm open in a dialog; the SDK's views are skinne
 
 Post body (0.3.0): a Lexical WYSIWYG editor (`src/ext/richtext/`), stored as the editor's JSON and rendered to safe
 HTML; older Markdown posts are converted when opened, their Markdown kept on the value.
+Editors are plugins (0.3.1, `src/ext/richtext/contract.ts`): Lexical is the default, a plain Markdown editor the
+second; Settings (admin) picks one, kept in the OS's app store. Each post stores `{editor, format, body}`.
 
     pnpm install
     pnpm test && pnpm typecheck

@@ -33,7 +33,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { safeUrl } from "../markdown";
 import { $createImageNode, RICH_NODES, RICH_TRANSFORMERS } from "./nodes";
-import { isRichValue, type RichNode, type RichValue } from "./value";
+import type { RichTextValue } from "./contract";
 
 /** Links made in the editor: never able to reach back into the page that opened them. */
 export const LINK_REL = "noopener noreferrer";
@@ -160,7 +160,7 @@ function Btn({ label, keys, icon, active, disabled, onPress }: { label: string; 
   );
 }
 
-function Toolbar({ disabled }: { disabled?: boolean }) {
+function Toolbar({ disabled, uploadImage }: { disabled?: boolean; uploadImage?: (file: File) => Promise<string> }) {
   const [editor] = useLexicalComposerContext();
   const [state, setState] = useState<ToolState>(NO_STATE);
   const [canUndo, setCanUndo] = useState(false);
@@ -282,7 +282,7 @@ function Toolbar({ disabled }: { disabled?: boolean }) {
         </div>
       </div>
       {panel?.kind === "link" && <LinkPanel panel={panel} onApply={applyLink} onCancel={() => (setPanel(null), editor.focus())} />}
-      {panel?.kind === "image" && <ImagePanel panel={panel} onApply={insertImage} onCancel={() => (setPanel(null), editor.focus())} />}
+      {panel?.kind === "image" && <ImagePanel panel={panel} uploadImage={uploadImage} onApply={insertImage} onCancel={() => (setPanel(null), editor.focus())} />}
     </>
   );
 }
@@ -328,9 +328,23 @@ function LinkPanel({ panel, onApply, onCancel }: { panel: Extract<Panel, { kind:
   );
 }
 
-function ImagePanel({ panel, onApply, onCancel }: { panel: Extract<Panel, { kind: "image" }>; onApply(src: string, alt: string): void; onCancel(): void }) {
+function ImagePanel({ panel, uploadImage, onApply, onCancel }: {
+  panel: Extract<Panel, { kind: "image" }>; uploadImage?: (file: File) => Promise<string>; onApply(src: string, alt: string): void; onCancel(): void;
+}) {
   const [src, setSrc] = useState(panel.src);
   const [alt, setAlt] = useState(panel.alt);
+  const [busy, setBusy] = useState<string>();
+  const upload = async (file: File | undefined) => {
+    if (!file || !uploadImage) return;
+    setBusy("Uploading…");
+    try {
+      setSrc(await uploadImage(file));
+      if (!alt) setAlt(file.name.replace(/\.[^.]+$/, ""));
+      setBusy(undefined);
+    } catch (e) {
+      setBusy(`Upload failed: ${(e as Error).message}`);
+    }
+  };
   const ok = validUrl(src) && src !== "https://";
   const submit = () => ok && onApply(src, alt);
   return (
@@ -339,6 +353,13 @@ function ImagePanel({ panel, onApply, onCancel }: { panel: Extract<Panel, { kind
         <span>Image address</span>
         <input className="bcrud-input" type="url" autoFocus value={src} onChange={(e) => setSrc(e.target.value)} />
       </label>
+      {uploadImage && (
+        <label className="bl-rt-field">
+          <span>Or upload a file</span>
+          <input className="bcrud-input" type="file" accept="image/*" onChange={(e) => void upload(e.target.files?.[0])} />
+          {busy && <span className="bcrud-muted" role="status">{busy}</span>}
+        </label>
+      )}
       <label className="bl-rt-field">
         <span>Description (alt text)</span>
         <input className="bcrud-input" type="text" value={alt} onChange={(e) => setAlt(e.target.value)} />
@@ -353,29 +374,35 @@ function ImagePanel({ panel, onApply, onCancel }: { panel: Extract<Panel, { kind
 
 // ---- value in, value out ----
 
-/** The editor state a value opens with: the stored JSON, or an older Markdown value converted on open. */
-export function initialEditorState(v: unknown): InitialConfigType["editorState"] {
-  if (isRichValue(v)) return JSON.stringify({ root: v.root });
-  if (typeof v === "string" && v.trim() !== "") return () => $convertFromMarkdownString(v, RICH_TRANSFORMERS);
+export const LEXICAL_EDITOR_ID = "lexical";
+
+/** The editor state a value opens with: its Lexical JSON, or a Markdown body converted on open. */
+export function initialEditorState(v: RichTextValue | undefined): InitialConfigType["editorState"] {
+  if (v?.format === "lexical") return JSON.stringify(v.body);
+  if (v?.format === "markdown" && typeof v.body === "string" && v.body.trim() !== "") {
+    const md = v.body;
+    return () => $convertFromMarkdownString(md, RICH_TRANSFORMERS);
+  }
   return undefined;
 }
-/** The Markdown a value came from, carried on every later value so it is never lost. */
-export function sourceMarkdown(v: unknown): string | undefined {
-  if (typeof v === "string" && v.trim() !== "") return v;
-  return isRichValue(v) && typeof v.markdown === "string" ? v.markdown : undefined;
+/** What a value was converted from, carried on every later value so it is never lost. */
+export function originalOf(v: RichTextValue | undefined): RichTextValue["original"] {
+  if (v?.format === "markdown") return { format: "markdown", body: v.body };
+  return v?.original;
 }
-export function toRichValue(state: EditorState, markdown: string | undefined): RichValue {
-  const root = state.toJSON().root as unknown as RichNode;
-  return markdown === undefined ? { root } : { root, markdown };
+export function toRichValue(state: EditorState, original: RichTextValue["original"]): RichTextValue {
+  const out: RichTextValue = { editor: LEXICAL_EDITOR_ID, format: "lexical", body: { root: state.toJSON().root } };
+  if (original) out.original = original;
+  return out;
 }
 
-/** An older Markdown value becomes editor JSON as soon as it opens, so saving keeps the converted body (and its source). */
-function ConvertOnOpen({ markdown, wasMarkdown, onChange }: { markdown?: string; wasMarkdown: boolean; onChange(v: RichValue): void }) {
+/** A Markdown value becomes editor JSON as soon as it opens, so saving keeps the converted body (and its source). */
+function ConvertOnOpen({ original, converting, onChange }: { original: RichTextValue["original"]; converting: boolean; onChange(v: RichTextValue): void }) {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
-    if (!wasMarkdown) return;
+    if (!converting) return;
     editor.update(() => {}, { discrete: true });
-    onChange(toRichValue(editor.getEditorState(), markdown));
+    onChange(toRichValue(editor.getEditorState(), original));
   }, [editor]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -388,8 +415,9 @@ function Editable({ disabled }: { disabled?: boolean }) {
 
 export interface RichTextEditorProps {
   id: string;
-  value: unknown;
-  onChange(value: RichValue): void;
+  value: RichTextValue | undefined;
+  onChange(value: RichTextValue): void;
+  uploadImage?: (file: File) => Promise<string>;
   label?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -397,10 +425,10 @@ export interface RichTextEditorProps {
   describedBy?: string;
 }
 
-export function RichTextEditor({ id, value, onChange, label, placeholder = "Start writing…", disabled, invalid, describedBy }: RichTextEditorProps) {
+export function RichTextEditor({ id, value, onChange, uploadImage, label, placeholder = "Start writing…", disabled, invalid, describedBy }: RichTextEditorProps) {
   // Read once: the editor owns its state after it opens (a value prop change does not reset the text being typed).
   const first = useRef(value);
-  const markdown = useMemo(() => sourceMarkdown(first.current), []);
+  const original = useMemo(() => originalOf(first.current), []);
   const config = useMemo<InitialConfigType>(
     () => ({
       namespace: `rt-${id}`,
@@ -417,7 +445,7 @@ export function RichTextEditor({ id, value, onChange, label, placeholder = "Star
   return (
     <LexicalComposer initialConfig={config}>
       <div className="bl-rt" data-invalid={invalid ? "true" : undefined} data-disabled={disabled ? "true" : undefined}>
-        <Toolbar disabled={disabled} />
+        <Toolbar disabled={disabled} uploadImage={uploadImage} />
         <div className="bl-rt-scroll">
           <RichTextPlugin
             contentEditable={
@@ -439,8 +467,8 @@ export function RichTextEditor({ id, value, onChange, label, placeholder = "Star
         <LinkPlugin validateUrl={validUrl} attributes={{ rel: LINK_REL }} />
         <HorizontalRulePlugin />
         <MarkdownShortcutPlugin transformers={RICH_TRANSFORMERS} />
-        <OnChangePlugin ignoreSelectionChange onChange={(s) => change.current(toRichValue(s, markdown))} />
-        <ConvertOnOpen markdown={markdown} wasMarkdown={typeof first.current === "string" && first.current.trim() !== ""} onChange={(v) => change.current(v)} />
+        <OnChangePlugin ignoreSelectionChange onChange={(s) => change.current(toRichValue(s, original))} />
+        <ConvertOnOpen original={original} converting={first.current?.format === "markdown"} onChange={(v) => change.current(v)} />
         <Editable disabled={disabled} />
       </div>
     </LexicalComposer>
