@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Server connections: kept in the app's settings (a MetaStore key), their secrets apart in a SecretStore. The OS
-// keystore (`keystore.*`) is served to an app's process part only, not to a page (DESIGN.md "OS gaps found" 1), so the
-// SecretStore a page has today is the app's own private store; a keystore adapter drops in behind the same interface.
+// Server connections: kept in the app's settings (a MetaStore key), their secrets apart in a SecretStore. Under a
+// BattalionOS with OS-GAP-NET-1 the SecretStore is the OS keystore (`keystoreSecrets`, os.ts); elsewhere (an older OS, a
+// plain browser) it is the app's own private store (`appStoreSecrets`).
 import type { MetaStore } from "./local";
 import { cleanUrl, starbaseCollection, type StarbaseAuth } from "./starbase";
 import type { RemoteCollection } from "./types";
@@ -29,7 +29,7 @@ export interface SecretStore {
 /** Secrets in the app's own key/value store, private to the app (not encrypted). */
 export function appStoreSecrets(store: MetaStore, prefix = "sync.secret."): SecretStore {
   return {
-    where: "the app's private store (the OS keystore is not reachable from an app page yet)",
+    where: "the app's private store (not encrypted: this BattalionOS gives the page no keystore)",
     secure: false,
     get: (id) => store.get<string>(prefix + id).then((v) => (typeof v === "string" ? v : undefined)),
     set: (id, s) => store.set(prefix + id, s),

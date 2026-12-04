@@ -12,7 +12,14 @@ import { Icon } from "./ui";
 const newId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const blank = (): Connection => ({ id: newId(), name: "", url: "", collection: "posts", auth: { kind: "login", authCollection: "people", identifier: "" } });
 
-export function SyncSettings({ settings, secrets, onChanged }: { settings: MetaStore; secrets: SecretStore; onChanged?(): void }) {
+export function SyncSettings({ settings, secrets, fetchImpl, forgetOrigin, onChanged }: {
+  settings: MetaStore; secrets: SecretStore;
+  /** BLOG-SYNC-2: the OS fetch (its first request to a server asks the person), or undefined = the page's own fetch. */
+  fetchImpl?: typeof fetch;
+  /** BLOG-SYNC-2: drop the OS grant of a removed connection's server (when no other connection uses it). */
+  forgetOrigin?(url: string): Promise<unknown>;
+  onChanged?(): void;
+}) {
   const [list, setList] = useState<Connection[]>();
   const [active, setActive] = useState<string>();
   const [editing, setEditing] = useState<Connection>();
@@ -38,6 +45,8 @@ export function SyncSettings({ settings, secrets, onChanged }: { settings: MetaS
   const choose = (id: string) => persist(list ?? [], id).catch((e: Error) => setFailed(e.message));
   const remove = async (c: Connection) => {
     await secrets.remove(c.id);
+    const origin = (u: string) => { try { return new URL(u).origin; } catch { return u; } };
+    if (forgetOrigin && !(list ?? []).some((x) => x.id !== c.id && origin(x.url) === origin(c.url))) await forgetOrigin(c.url).catch(() => {});
     await persist((list ?? []).filter((x) => x.id !== c.id), active === c.id ? undefined : active);
     setEditing(undefined);
   };
@@ -74,7 +83,7 @@ export function SyncSettings({ settings, secrets, onChanged }: { settings: MetaS
         </div>
       )}
       {editing ? (
-        <ConnectionForm key={editing.id} value={editing} secrets={secrets} onSave={save} onCancel={() => setEditing(undefined)}
+        <ConnectionForm key={editing.id} value={editing} secrets={secrets} fetchImpl={fetchImpl} onSave={save} onCancel={() => setEditing(undefined)}
           onDelete={list?.some((x) => x.id === editing.id) ? () => void remove(editing).catch((e: Error) => setFailed(e.message)) : undefined} />
       ) : (
         <div className="bcrud-actions">
@@ -86,8 +95,8 @@ export function SyncSettings({ settings, secrets, onChanged }: { settings: MetaS
   );
 }
 
-function ConnectionForm({ value, secrets, onSave, onCancel, onDelete }: {
-  value: Connection; secrets: SecretStore; onSave(c: Connection, secret: string | undefined): Promise<void>; onCancel(): void; onDelete?(): void;
+function ConnectionForm({ value, secrets, fetchImpl, onSave, onCancel, onDelete }: {
+  value: Connection; secrets: SecretStore; fetchImpl?: typeof fetch; onSave(c: Connection, secret: string | undefined): Promise<void>; onCancel(): void; onDelete?(): void;
 }) {
   const [c, setC] = useState<Connection>(value);
   const [secret, setSecret] = useState("");
@@ -111,7 +120,7 @@ function ConnectionForm({ value, secrets, onSave, onCancel, onDelete }: {
     setProblems(p);
     if (Object.keys(p).length) return;
     setTest({ ok: false, message: "Testing…", running: true });
-    setTest(await remoteOf(c, trial).test());
+    setTest(await remoteOf(c, trial, fetchImpl).test());
   };
   const submit = async () => {
     const p = connectionProblems(c);

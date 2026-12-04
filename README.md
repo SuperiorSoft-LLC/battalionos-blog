@@ -20,6 +20,13 @@ store. Settings (admin) holds the server connections and the active one; the Syn
 sides with a side-by-side picker (keep local / keep server / keep both / manual merge), shows each post's revisions, and
 exports or imports the local store. Design: `BattalionOS Files/Dev/proposals/blog-sync-1/DESIGN.md`.
 
+Under the OS (0.4.1, BLOG-SYNC-2, needs BattalionOS with OS-GAP-NET-1; asked as `optionalPermissions`, so an older OS still
+installs it): passwords and tokens live in the OS keystore (an old one in the app store moves there on first use); server
+calls go through the OS (`net.fetch`) after the OS asks the person to allow that server, so the server needs no CORS; and
+"Sync automatically" runs the sync on the OS's scheduled wake (and when the network changes), never opening an OS sheet in
+the background. Without those (a plain browser, an older OS) it keeps the 0.4.0 ways: the app store and the page's own
+fetch, with the dev proxy below in dev only.
+
     # the integration test against a local Starbase (test/starbase is its config dir: posts, posts2, people):
     STARBASE_TEST_URL=http://127.0.0.1:<port>/api STARBASE_TEST_USER=<email> STARBASE_TEST_PASSWORD=<pw> pnpm test
     # a plain browser against that Starbase (it sends no CORS headers): the dev server proxies it at /remote

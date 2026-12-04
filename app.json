@@ -2,7 +2,7 @@
   "manifest": 1,
   "id": "battalion-blog",
   "name": "Blog (CRUD)",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "SuperiorSoft LLC",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -10,5 +10,6 @@
   "minOs": "0.1.0",
   "ui": { "entry": "ui/index.html", "window": { "mode": "windowed", "width": 1180, "height": 760, "minWidth": 760, "minHeight": 480 } },
   "state": { "schema": 1 },
-  "permissions": ["files.read", "files.write"]
+  "permissions": ["files.read", "files.write"],
+  "optionalPermissions": ["keystore", "net.user-origins", "schedule"]
 }

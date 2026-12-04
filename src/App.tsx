@@ -14,6 +14,8 @@ import { EXT_KINDS } from "./ext/kinds";
 import { DEFAULT_EDITOR_PLUGINS, RichTextEditorsProvider } from "./ext/richtext/registry";
 import { EDITOR_SETTING, Settings } from "./Settings";
 import { makeSync } from "./sync";
+import { osOffers, type OsOffers } from "./ext/sync";
+import { startAutoSync, type AutoResult } from "./autoSync";
 import { SyncPage } from "./SyncPage";
 import { SyncSettings } from "./SyncSettings";
 import { Avatar, Mark } from "./ui";
@@ -29,10 +31,31 @@ export function App({ bos }: { bos: Bos | undefined }) {
     () => makeStores(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, () => userRef.current),
     [bos],
   );
+  // BLOG-SYNC-2: what this OS gives the page (keystore, OS fetch, schedule); none outside BattalionOS or on an older one.
+  const [offers, setOffers] = useState<OsOffers>();
+  useEffect(() => {
+    let live = true;
+    void osOffers(bos).then((o) => live && setOffers(o));
+    return () => {
+      live = false;
+    };
+  }, [bos]);
   // BLOG-SYNC-1: the sync works on the posts as stored (no save rules), its bookkeeping in the per-app store.
-  const sync = useMemo(() => makeSync(bos, stores.postsBase), [bos, stores]);
+  const sync = useMemo(() => makeSync(bos, stores.postsBase, offers), [bos, stores, offers]);
   // A pull changes posts behind the views: a new key makes the posts pages read them again.
   const [postsVersion, setPostsVersion] = useState(0);
+  // BLOG-SYNC-2: the automatic sync on the OS's scheduled wake (and when the network changes).
+  const [lastAuto, setLastAuto] = useState<AutoResult>();
+  useEffect(
+    () =>
+      bos && offers?.schedule
+        ? startAutoSync(bos, sync, (r) => {
+            setLastAuto(r);
+            if (r.pulled) setPostsVersion((v) => v + 1);
+          })
+        : undefined,
+    [bos, sync, offers],
+  );
   const [people, setPeople] = useState<CrudRecord[]>();
   const [failed, setFailed] = useState<string>();
   const [userId, setUserId] = useState<string>();
@@ -121,10 +144,10 @@ export function App({ bos }: { bos: Bos | undefined }) {
         <RelationSourceProvider source={relations}>
           {shown === "settings" ? (
             <Settings plugins={DEFAULT_EDITOR_PLUGINS} editor={editor} onEditor={chooseEditor} saving={savingEditor}>
-              <SyncSettings settings={sync.settings} secrets={sync.secrets} />
+              <SyncSettings settings={sync.settings} secrets={sync.secrets} fetchImpl={sync.fetch} forgetOrigin={offers?.net && bos ? (url) => bos.net.forgetOrigin(url) : undefined} />
             </Settings>
           ) : shown === "sync" ? (
-            <SyncPage bos={bos} sync={sync} onPostsChanged={() => setPostsVersion((v) => v + 1)}
+            <SyncPage bos={bos} sync={sync} lastAuto={lastAuto} onPostsChanged={() => setPostsVersion((v) => v + 1)}
               nameOf={(id) => { const p = people.find((x) => x.id === id); return p ? String(p.name) : undefined; }} />
           ) : shown === "authors" ? (
             <PolicyProvider can={canAuthors}>

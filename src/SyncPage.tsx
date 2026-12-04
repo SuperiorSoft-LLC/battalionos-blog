@@ -10,6 +10,7 @@ import {
 } from "./ext/sync";
 import { RICH_FORMATS } from "./ext/richtext/formats";
 import { blogCopy, POST_FIELD_ORDER, type BlogSync } from "./sync";
+import { AUTO_CHOICES, autoMinutes, LAST_AUTO_KEY, setAutoMinutes, type AutoResult } from "./autoSync";
 import { Icon, Modal } from "./ui";
 
 const LABELS: Record<string, string> = {
@@ -45,7 +46,7 @@ const when = (iso: string) => {
 };
 const titleOf = (d: { values: Values | null } | undefined) => (d?.values?.title ? String(d.values.title) : "Untitled");
 
-export function SyncPage({ bos, sync, onPostsChanged, nameOf }: { bos: Bos | undefined; sync: BlogSync; onPostsChanged(): void; nameOf?(id: string): string | undefined }) {
+export function SyncPage({ bos, sync, lastAuto, onPostsChanged, nameOf }: { bos: Bos | undefined; sync: BlogSync; lastAuto?: AutoResult; onPostsChanged(): void; nameOf?(id: string): string | undefined }) {
   const [conn, setConn] = useState<Connection | null>();
   const [heads, setHeads] = useState<SyncDoc[]>([]);
   const [conflicts, setConflicts] = useState<Conflict[]>([]);
@@ -56,7 +57,29 @@ export function SyncPage({ bos, sync, onPostsChanged, nameOf }: { bos: Bos | und
   const [picking, setPicking] = useState<Conflict>();
   const [historyOf, setHistoryOf] = useState<SyncDoc>();
 
-  const remote: RemoteCollection | undefined = useMemo(() => (conn ? remoteOf(conn, sync.secrets) : undefined), [conn, sync.secrets]);
+  const remote: RemoteCollection | undefined = useMemo(() => (conn ? remoteOf(conn, sync.secrets, sync.fetch) : undefined), [conn, sync.secrets, sync.fetch]);
+  // BLOG-SYNC-2: the automatic sync (the OS's scheduled wake) and its last run.
+  const [auto, setAuto] = useState<number>();
+  const [autoFailed, setAutoFailed] = useState<string>();
+  const [last, setLast] = useState<AutoResult>();
+  useEffect(() => {
+    let live = true;
+    void autoMinutes(sync).then((m) => live && setAuto(m));
+    void sync.settings.get<AutoResult>(LAST_AUTO_KEY).then((r) => live && r && typeof r === "object" && setLast(r)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [sync]);
+  useEffect(() => {
+    if (!lastAuto) return;
+    setLast(lastAuto);
+    void refresh().catch(() => {});
+  }, [lastAuto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chooseAuto = (m: number) => {
+    if (!bos) return;
+    setAutoFailed(undefined);
+    setAutoMinutes(bos, sync, m).then(() => setAuto(m), (e: Error) => setAutoFailed(`The OS refused that interval: ${e.message}`));
+  };
 
   const refresh = useCallback(async () => {
     setHeads(await sync.local.scan());
@@ -170,6 +193,19 @@ export function SyncPage({ bos, sync, onPostsChanged, nameOf }: { bos: Bos | und
         {failed && <p className="bcrud-banner" role="alert">{failed}</p>}
         {notice && <p className="bl-conn-test" role="status" data-ok="true"><Icon name="check" size={16} />{notice}</p>}
         {report && <ReportLine report={report} />}
+        {sync.offers.schedule && (
+          <div className="bl-sync-auto" aria-label="Automatic sync">
+            <label className="bl-sync-auto-pick">
+              <span>Sync automatically</span>
+              <select className="bcrud-input bl-select" value={String(auto ?? 0)} onChange={(e) => chooseAuto(Number(e.target.value))} disabled={auto === undefined} aria-label="Sync automatically">
+                {AUTO_CHOICES.map((m) => <option key={m} value={m}>{m === 0 ? "Off" : m === 1 ? "Every minute" : `Every ${m} minutes`}</option>)}
+              </select>
+            </label>
+            <span className="bcrud-muted">BattalionOS wakes the blog for it; a post changed on both sides still waits for you.</span>
+            {autoFailed && <p className="bcrud-banner" role="alert">{autoFailed}</p>}
+            {last && <AutoLine r={last} />}
+          </div>
+        )}
       </div>
 
       {conflicts.length > 0 && (
@@ -202,6 +238,16 @@ export function SyncPage({ bos, sync, onPostsChanged, nameOf }: { bos: Bos | und
       {picking && <ConflictPicker conflict={picking} nameOf={nameOf} onPick={(how) => resolve(picking, how)} onClose={() => setPicking(undefined)} />}
       {historyOf && <HistoryDialog doc={historyOf} local={sync.local} onClose={() => setHistoryOf(undefined)} />}
     </section>
+  );
+}
+
+function AutoLine({ r }: { r: AutoResult }) {
+  const parts = [r.pushed && `${r.pushed} sent`, r.pulled && `${r.pulled} received`, r.conflicts && `${r.conflicts} to pick`].filter(Boolean);
+  return (
+    <p className="bl-sync-report" role="status" data-auto-ok={r.ok ? "true" : "false"}>
+      <strong>Last automatic sync</strong> ({r.why === "network" ? "the network changed" : "scheduled"}, {when(r.at)}):{" "}
+      {r.ok ? (parts.length ? parts.join(", ") : "everything was already in step") : `not done: ${r.error}`}.
+    </p>
   );
 }
 

@@ -494,6 +494,10 @@ body { margin: 0; background: var(--bl-bg); color: var(--bl-fg); font: 14px/20px
 .blog-sync { max-width: 860px; }
 .bl-sync-actions { flex-wrap: wrap; }
 .bl-sync-report p { margin: 0; font-size: 14px; line-height: 20px; color: var(--bl-fg-2); }
+/* BLOG-SYNC-2: the automatic sync on the OS's scheduled wake. */
+.bl-sync-auto { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bl-border, rgba(127,127,127,.25)); }
+.bl-sync-auto-pick { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+p.bl-sync-report { margin: 0; font-size: 14px; line-height: 20px; color: var(--bl-fg-2); }
 .bl-sync-errors { margin: 8px 0 0; padding-left: 28px; }
 .bl-sync-conflicts { border-color: var(--bl-warn-line); }
 .bl-sync-conflicts .bcrud-title, .blog-sync h3.bcrud-title { margin: 0; font-size: 16px; }

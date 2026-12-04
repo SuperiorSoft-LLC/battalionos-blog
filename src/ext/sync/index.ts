@@ -7,3 +7,4 @@ export * from "./local";
 export * from "./remote-memory";
 export * from "./starbase";
 export * from "./connections";
+export * from "./os";
