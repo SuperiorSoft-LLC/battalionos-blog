@@ -1,0 +1,1 @@
+{ "roles": { "blogger": ["col.posts.*", "col.posts2.*"] } }

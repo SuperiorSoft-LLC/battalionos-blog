@@ -1,0 +1,29 @@
+{
+  "name": "posts2",
+  "description": "Blog posts, synced by the Blog app. A plain collection: the sync's bookkeeping is ordinary fields (uid, rev, parent_rev, deleted, client_updated_at).",
+  "behaviors": { "timestamps": {} },
+  "fields": [
+    { "name": "uid", "type": "text", "required": true, "unique": true, "max_length": 64 },
+    { "name": "rev", "type": "text", "required": true, "max_length": 40 },
+    { "name": "parent_rev", "type": "text", "max_length": 40 },
+    { "name": "deleted", "type": "boolean", "default": false },
+    { "name": "client_updated_at", "type": "text", "max_length": 40 },
+    { "name": "title", "type": "text", "max_length": 160 },
+    { "name": "slug", "type": "text", "max_length": 80 },
+    { "name": "slug_locked", "type": "boolean" },
+    { "name": "excerpt", "type": "text", "max_length": 300 },
+    { "name": "body", "type": "json", "max_bytes": 1000000 },
+    { "name": "status", "type": "text", "max_length": 20 },
+    { "name": "published_at", "type": "text", "max_length": 40 },
+    { "name": "author", "type": "text", "max_length": 64 },
+    { "name": "tags", "type": "array", "items": "text", "max_items": 8, "max_length": 30 },
+    { "name": "cover", "type": "text", "max_length": 2000 }
+  ],
+  "access": {
+    "list": { "permission": "col.posts2.read" },
+    "get": { "permission": "col.posts2.read" },
+    "create": { "permission": "col.posts2.write" },
+    "update": { "permission": "col.posts2.write" },
+    "delete": { "permission": "col.posts2.write" }
+  }
+}

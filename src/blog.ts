@@ -67,6 +67,8 @@ export function postsBeforeWrite(currentUser: () => CrudRecord | undefined, now?
 export interface Stores {
   posts: RecordStore;
   authors: RecordStore;
+  /** The posts without the blog's save rules (BLOG-SYNC-1): the sync writes a pulled post as the server has it. */
+  postsBase: RecordStore;
 }
 
 /** The two stores: the OS files (shared `Collections/<slug>`) when there is an OS, else memory. `currentUser` is read
@@ -76,7 +78,7 @@ export function makeStores(os: OsCall | undefined, onEvent: OsEvents | undefined
   const base = os
     ? { posts: fsStore(os, posts, { checks, onEvent }), authors: fsStore(os, authors, { checks, onEvent }) }
     : { posts: memoryStore(posts, { checks }), authors: memoryStore(authors, { checks }) };
-  return { posts: withRules(base.posts, posts, { beforeWrite }), authors: withRules(base.authors, authors) };
+  return { posts: withRules(base.posts, posts, { beforeWrite }), authors: withRules(base.authors, authors), postsBase: base.posts };
 }
 
 /** Keep each definition beside its records (any app or agent can then open the collection). Best effort. */

@@ -1,0 +1,7 @@
+{
+  "name": "people",
+  "description": "Who may sign in (test only).",
+  "behaviors": { "timestamps": {}, "auth": { "identifier": "email", "default_roles": ["blogger"], "signup": true } },
+  "fields": [],
+  "access": {}
+}

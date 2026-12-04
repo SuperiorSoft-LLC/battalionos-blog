@@ -478,6 +478,52 @@ body { margin: 0; background: var(--bl-bg); color: var(--bl-fg); font: 14px/20px
 .blog-settings-option-text strong { display: flex; align-items: center; gap: 8px; color: var(--bl-fg); font-weight: 600; }
 .blog-settings-default { font-size: 12px; line-height: 18px; padding: 0 8px; }
 
+/* Sync (BLOG-SYNC-1): connections in Settings, the Sync page, the conflict picker and the history. */
+.blog-settings > .bcrud-card + .bcrud-card { margin-top: 20px; }
+.bl-conn { align-items: center; cursor: default; }
+.bl-conn .blog-settings-option-text { flex: 1; }
+.bl-conn-where { overflow-wrap: anywhere; }
+.bl-conn-form { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-lg); background: var(--bl-bg); }
+.bl-conn-hint { font-size: 12px; line-height: 18px; }
+.bl-conn-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; }
+.bl-conn-actions { flex-wrap: wrap; }
+.bl-conn-delete { margin-left: auto; }
+.bl-conn-test { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid var(--bl-border); border-radius: var(--bl-radius); font-size: 14px; line-height: 20px; color: var(--bl-fg-2); }
+.bl-conn-test[data-ok="true"] { border-color: var(--bl-ok-line); background: var(--bl-ok-soft); color: var(--bl-ok); }
+.bl-conn-test[data-ok="false"] { border-color: var(--bl-danger-line); background: var(--bl-danger-soft); color: var(--bl-danger); }
+.blog-sync { max-width: 860px; }
+.bl-sync-actions { flex-wrap: wrap; }
+.bl-sync-report p { margin: 0; font-size: 14px; line-height: 20px; color: var(--bl-fg-2); }
+.bl-sync-errors { margin: 8px 0 0; padding-left: 28px; }
+.bl-sync-conflicts { border-color: var(--bl-warn-line); }
+.bl-sync-conflicts .bcrud-title, .blog-sync h3.bcrud-title { margin: 0; font-size: 16px; }
+.bl-sync-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bl-sync-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--bl-border); border-radius: var(--bl-radius); background: var(--bl-bg); font-size: 14px; line-height: 20px; }
+.bl-sync-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.bl-mono { font-family: var(--bl-mono); font-size: 12px; }
+.bl-diff { display: grid; border: 1px solid var(--bl-border); border-radius: var(--bl-radius); overflow: hidden; font-size: 14px; line-height: 20px; }
+.bl-diff-row { display: grid; grid-template-columns: 140px 1fr 1fr; border-top: 1px solid var(--bl-border); }
+.bl-diff-row:first-child { border-top: 0; }
+.bl-diff-row > span { padding: 8px 12px; min-width: 0; }
+.bl-diff-head { background: var(--bl-bg-subtle); font-size: 12px; font-weight: 600; color: var(--bl-fg-3); }
+.bl-diff-field { font-weight: 500; color: var(--bl-fg-2); }
+.bl-diff-row[data-changed] { background: var(--bl-warn-soft); }
+.bl-diff-row[data-changed] .bl-diff-field::after { content: " ●"; color: var(--bl-warn-dot); }
+.bl-diff-cell { display: flex; align-items: flex-start; gap: 8px; border-left: 1px solid var(--bl-border); }
+.bl-diff-cell[data-picked] { box-shadow: inset 0 0 0 2px var(--bl-brand); background: var(--bl-brand-soft); }
+.bl-diff-cell input { margin: 3px 0 0; accent-color: var(--bl-brand); flex: none; }
+.bl-diff-value { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 120px; overflow: auto; color: var(--bl-fg); }
+.bl-pick-actions { flex-wrap: wrap; margin-top: 16px; }
+.bl-diff-format { display: inline-flex; margin: 0 6px 4px 0; padding: 0 6px; font-size: 11px; line-height: 18px; }
+.bl-history { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bl-history li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--bl-border); border-radius: var(--bl-radius); font-size: 14px; line-height: 20px; }
+.bl-history li[data-head] { border-color: var(--bl-brand); background: var(--bl-brand-soft); }
+.bl-history-top { display: flex; justify-content: space-between; gap: 12px; }
+@media (max-width: 640px) {
+  .bl-diff-row { grid-template-columns: 1fr; }
+  .bl-diff-cell { border-left: 0; border-top: 1px dashed var(--bl-border); }
+}
+
 /* Slug: the input and its lock button on one line (also at phone width). */
 .blog .bl-slug { display: grid; gap: 6px; min-width: 0; }
 .blog .bl-slug-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }

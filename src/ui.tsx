@@ -21,6 +21,12 @@ const PATHS: Record<string, ReactNode> = {
   lock: <path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5Z" />,
   unlock: <path d="M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5Z" />,
   info: <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-6v-4m0-4h.01" />,
+  sync: <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16m0-4a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M3 21v-5h5" />,
+  check: <path d="M20 6 9 17l-5-5" />,
+  history: <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 3" />,
+  download: <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />,
+  upload: <path d="M12 21V9m-5 5 5-5 5 5M5 3h14" />,
+  split: <path d="M4 4h6v16H4zM14 4h6v16h-6z" />,
 };
 
 export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {

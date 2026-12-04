@@ -13,6 +13,18 @@ HTML; older Markdown posts are converted when opened, their Markdown kept on the
 Editors are plugins (0.3.1, `src/ext/richtext/contract.ts`): Lexical is the default, a plain Markdown editor the
 second; Settings (admin) picks one, kept in the OS's app store. Each post stores `{editor, format, body}`.
 
+Sync (0.4.0, BLOG-SYNC-1): posts sync both ways with a StarbaseCMS collection (default `posts`), client side only. The
+engine is generic (`src/ext/sync/`) and works against two interfaces, `LocalStore` and `RemoteCollection`; posts stay in
+the Blog's own store as the safe copy, the sync's bookkeeping (uid, rev chain, bases, tombstones, conflicts) in the app's
+store. Settings (admin) holds the server connections and the active one; the Sync page syncs, lists posts changed on both
+sides with a side-by-side picker (keep local / keep server / keep both / manual merge), shows each post's revisions, and
+exports or imports the local store. Design: `BattalionOS Files/Dev/proposals/blog-sync-1/DESIGN.md`.
+
+    # the integration test against a local Starbase (test/starbase is its config dir: posts, posts2, people):
+    STARBASE_TEST_URL=http://127.0.0.1:<port>/api STARBASE_TEST_USER=<email> STARBASE_TEST_PASSWORD=<pw> pnpm test
+    # a plain browser against that Starbase (it sends no CORS headers): the dev server proxies it at /remote
+    BLOG_DEV_REMOTE=http://127.0.0.1:<port> pnpm dev     # connection url http://127.0.0.1:5182/remote/api
+
     pnpm install
     pnpm test && pnpm typecheck
     pnpm dev        # a browser, on the SDK's local backend

@@ -29,6 +29,16 @@ export default defineConfig({
     ],
     dedupe: ["react", "react-dom"],
   },
-  server: { host: "127.0.0.1", port: 5182, strictPort: false },
+  // BLOG-SYNC-1, dev only: `BLOG_DEV_REMOTE=http://127.0.0.1:<port>` serves that server at /remote on the dev origin, so a
+  // plain browser can sync with a local Starbase that sends no CORS headers (connection url http://127.0.0.1:5182/remote/api).
+  // Not in the build: under the OS a page reaches only the origins its manifest lists (DESIGN.md "OS gaps found").
+  server: {
+    host: "127.0.0.1",
+    port: 5182,
+    strictPort: false,
+    proxy: process.env.BLOG_DEV_REMOTE
+      ? { "/remote": { target: process.env.BLOG_DEV_REMOTE, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/remote/, "") } }
+      : undefined,
+  },
   build: { outDir: "dist-app/ui", emptyOutDir: true },
 });

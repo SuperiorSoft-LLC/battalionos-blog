@@ -2,12 +2,13 @@
 // The Blog's settings page (admin): which editor writes post bodies. The choice is kept in the OS's per-app store
 // (`bos.store`, key EDITOR_SETTING); the list is whatever editor plugins the app offers. Posts keep the format they were
 // written in; a post opens in the chosen editor, which converts it (or shows a convert step) when the formats differ.
+import type { ReactNode } from "react";
 import type { EditorPlugin } from "./ext/richtext/contract";
 import { Icon } from "./ui";
 
 export const EDITOR_SETTING = "settings.postEditor";
 
-export function Settings({ plugins, editor, onEditor, saving }: { plugins: readonly EditorPlugin[]; editor: string; onEditor(id: string): void; saving?: boolean }) {
+export function Settings({ plugins, editor, onEditor, saving, children }: { plugins: readonly EditorPlugin[]; editor: string; onEditor(id: string): void; saving?: boolean; children?: ReactNode }) {
   return (
     <section className="blog-settings" aria-label="Settings">
       <div className="bcrud-card blog-settings-card">
@@ -30,6 +31,7 @@ export function Settings({ plugins, editor, onEditor, saving }: { plugins: reado
           ))}
         </div>
       </div>
+      {children}
     </section>
   );
 }

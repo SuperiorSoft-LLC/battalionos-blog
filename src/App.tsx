@@ -13,9 +13,13 @@ import { guardStore, PolicyProvider } from "./ext/access";
 import { EXT_KINDS } from "./ext/kinds";
 import { DEFAULT_EDITOR_PLUGINS, RichTextEditorsProvider } from "./ext/richtext/registry";
 import { EDITOR_SETTING, Settings } from "./Settings";
+import { makeSync } from "./sync";
+import { SyncPage } from "./SyncPage";
+import { SyncSettings } from "./SyncSettings";
 import { Avatar, Mark } from "./ui";
 
-type Page = "read" | "posts" | "authors" | "settings";
+type Page = "read" | "posts" | "authors" | "sync" | "settings";
+const ADMIN_PAGES: readonly Page[] = ["authors", "sync", "settings"];
 
 const SLUG_INPUTS = { slug: SlugInput, slugLocked: HiddenInput };
 
@@ -25,6 +29,10 @@ export function App({ bos }: { bos: Bos | undefined }) {
     () => makeStores(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, () => userRef.current),
     [bos],
   );
+  // BLOG-SYNC-1: the sync works on the posts as stored (no save rules), its bookkeeping in the per-app store.
+  const sync = useMemo(() => makeSync(bos, stores.postsBase), [bos, stores]);
+  // A pull changes posts behind the views: a new key makes the posts pages read them again.
+  const [postsVersion, setPostsVersion] = useState(0);
   const [people, setPeople] = useState<CrudRecord[]>();
   const [failed, setFailed] = useState<string>();
   const [userId, setUserId] = useState<string>();
@@ -76,7 +84,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const postsStore = useMemo(() => guardStore(stores.posts, canPosts), [stores, canPosts]);
   const authorsStore = useMemo(() => guardStore(stores.authors, canAuthors), [stores, canAuthors]);
   const relations = useMemo(() => storesRelationSource({ authors: { collection: authors, store: stores.authors } }), [stores]);
-  const shown: Page = (page === "authors" || page === "settings") && role !== "admin" ? "read" : page;
+  const shown: Page = ADMIN_PAGES.includes(page) && role !== "admin" ? "read" : page;
 
   return (
     <div className="blog" data-role={role}>
@@ -89,6 +97,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           <Tab on={shown === "read"} onClick={() => setPage("read")}>Read</Tab>
           <Tab on={shown === "posts"} onClick={() => setPage("posts")}>Manage posts</Tab>
           {role === "admin" && <Tab on={shown === "authors"} onClick={() => setPage("authors")}>Authors</Tab>}
+          {role === "admin" && <Tab on={shown === "sync"} onClick={() => setPage("sync")}>Sync</Tab>}
           {role === "admin" && <Tab on={shown === "settings"} onClick={() => setPage("settings")}>Settings</Tab>}
         </nav>
         <label className="blog-as">
@@ -111,7 +120,12 @@ export function App({ bos }: { bos: Bos | undefined }) {
       {people && (
         <RelationSourceProvider source={relations}>
           {shown === "settings" ? (
-            <Settings plugins={DEFAULT_EDITOR_PLUGINS} editor={editor} onEditor={chooseEditor} saving={savingEditor} />
+            <Settings plugins={DEFAULT_EDITOR_PLUGINS} editor={editor} onEditor={chooseEditor} saving={savingEditor}>
+              <SyncSettings settings={sync.settings} secrets={sync.secrets} />
+            </Settings>
+          ) : shown === "sync" ? (
+            <SyncPage bos={bos} sync={sync} onPostsChanged={() => setPostsVersion((v) => v + 1)}
+              nameOf={(id) => { const p = people.find((x) => x.id === id); return p ? String(p.name) : undefined; }} />
           ) : shown === "authors" ? (
             <PolicyProvider can={canAuthors}>
             <CollectionProvider collection={authors} store={authorsStore}>
@@ -121,7 +135,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
           ) : (
             <PolicyProvider can={canPosts}>
             <RichTextEditorsProvider plugins={DEFAULT_EDITOR_PLUGINS} choose={chooseForField}>
-            <CollectionProvider collection={posts} store={postsStore} kinds={EXT_KINDS} inputs={SLUG_INPUTS}>
+            <CollectionProvider key={postsVersion} collection={posts} store={postsStore} kinds={EXT_KINDS} inputs={SLUG_INPUTS}>
               {shown === "read" ? <Reader /> : <PostsAdmin role={role} />}
             </CollectionProvider>
             </RichTextEditorsProvider>
