@@ -84,10 +84,10 @@ describe("osFetch", () => {
   const net = (granted: boolean, held: string[] = []) => {
     const origins = new Set(held);
     return fakeOs((cmd, a) => {
-      if (cmd === "net.origins") return { origins: [...origins].map((o) => ({ origin: o, local: true, insecure: true, grantedAt: 1 })) };
+      if (cmd === "net.origins") return { origins: [...origins].map((o) => ({ origin: o, localNet: true, insecure: true, grantedAt: 1 })) };
       if (cmd === "net.request_origin") {
         if (granted) origins.add(new URL(String(a.url)).origin);
-        return { origin: new URL(String(a.url)).origin, granted, local: true, insecure: true, asked: true };
+        return { origin: new URL(String(a.url)).origin, granted, localNet: true, insecure: true, asked: true };
       }
       if (cmd === "net.fetch") {
         if (!origins.has(new URL(String(a.url)).origin)) throw new Error("app 'b' may not reach it [origin]");
@@ -110,7 +110,7 @@ describe("osFetch", () => {
     await expect(osFetch(quiet.bos.net, { ask: false })("https://x.example/a")).rejects.toBeInstanceOf(OriginRefused);
     expect(quiet.seen).not.toContain("net.request_origin");
     const revoked = fakeOs((cmd) => {
-      if (cmd === "net.origins") return { origins: [{ origin: "https://x.example", local: false, insecure: false, grantedAt: 1 }] };
+      if (cmd === "net.origins") return { origins: [{ origin: "https://x.example", localNet: false, insecure: false, grantedAt: 1 }] };
       throw new Error("app 'b' may not reach https://x.example [origin]");
     });
     await expect(osFetch(revoked.bos.net)("https://x.example/a")).rejects.toThrow(/revoked/);
