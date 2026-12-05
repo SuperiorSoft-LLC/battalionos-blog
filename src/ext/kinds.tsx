@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // Field kinds registered through the SDK's own extension point (`kinds={...}`, `checksOf`, `rulesOf`), so the
 // SDK is used as it is: `richtext` (a Lexical WYSIWYG editor, richtext/), `markdown` (rendered safely, markdown.ts), `tags` (a list of labels) and `url` (an http(s)
 // address, e.g. an image). Candidates for the SDK's built-in kinds (GAPS.md #4, #5, #8).

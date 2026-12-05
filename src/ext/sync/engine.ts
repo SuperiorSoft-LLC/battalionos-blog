@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The sync engine: push and pull between a LocalStore and a RemoteCollection, both ways, by revs (DESIGN.md "The sync").
 // A document changed on both sides since the last sync is never overwritten: both versions are kept and it waits in the
 // conflict list until a person picks (resolveConflict).

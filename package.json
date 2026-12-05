@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.4.1",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0",
   "description": "Throwaway prototype: a blog on @battalion/crud as it is (vendored), with the missing pieces as generic modules in src/ext.",
   "scripts": {
     "dev": "vite",

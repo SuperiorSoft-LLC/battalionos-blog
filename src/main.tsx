@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 import "@battalion/crud/styles.css";
 import { followOsTheme } from "@battalion/crud";
 import { connect } from "@battalionos/app-api";

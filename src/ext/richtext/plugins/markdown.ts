@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The second editor plugin: a plain Markdown text box, framework-free (DOM only, no dependency). It is the fallback
 // editor and the proof that editors swap. It writes the "markdown" format. A rich-text (Lexical) value is not changed
 // behind the person's back: the plugin shows a clear "Convert to Markdown" step first, and keeps the value it converted

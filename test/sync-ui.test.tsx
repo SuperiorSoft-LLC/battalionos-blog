@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // BLOG-SYNC-1 views: the conflict picker (side by side, the four choices, manual merge by field) and the blog's "Keep
 // both" copy rule.
 import { act } from "react";

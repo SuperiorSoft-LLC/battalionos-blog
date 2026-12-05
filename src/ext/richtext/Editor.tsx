@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // A WYSIWYG rich-text input on Lexical (MIT), modelled on Payload CMS's admin editor: a toolbar (block type, bold,
 // italic, underline, strikethrough, inline code, link, lists, quote, code block, rule, image, undo/redo), keyboard
 // shortcuts, and Markdown shortcuts while typing. Its value is the editor state JSON (value.ts). An older Markdown

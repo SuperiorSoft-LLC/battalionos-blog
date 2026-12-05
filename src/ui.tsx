@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The blog's small view pieces: icons, an initials avatar, a post cover (the post's image, else a drawn tile), the status
 // chip and the dialog. Looks only: no data, no rules. Colours are the --bl-* tokens in styles.css.
 import { useEffect, useId, useRef, type ReactNode } from "react";

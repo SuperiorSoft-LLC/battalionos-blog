@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The host side of the editor plugin contract: which plugins an app offers, which one a field uses (the app's choice,
 // e.g. a setting, then the field definition's `editor` option, then the first plugin), and <EditorHost>, which mounts
 // the chosen plugin into an element and passes its values to the form. The host knows nothing of any one editor.
