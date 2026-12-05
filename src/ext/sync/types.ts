@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // Collection sync: the two interfaces the engine works against (BLOG-SYNC-1, DESIGN.md). Generic: no blog words here.
 //   LocalStore        the app's own copy (DB 1): the safe copy and the migration source.
 //   RemoteCollection  a server collection (DB 2), e.g. StarbaseCMS `/v1/c/<name>`.

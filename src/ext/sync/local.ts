@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // LocalStore over what the app already has: the records stay in its record store (the shared collection, unchanged), and
 // the sync's bookkeeping (uid, rev chain, bases per remote, tombstones, conflicts) is one key per document in a key/value
 // `MetaStore` (the OS's per-app store under the OS, memory in tests). Another storage = another LocalStore; the engine

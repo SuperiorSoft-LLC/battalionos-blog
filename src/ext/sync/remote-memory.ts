@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // A RemoteCollection in memory: tests, and a stand-in server for a plain page. It keeps the same promise as a real one:
 // `put` refuses when the server's rev is not the one the caller expected.
 import { RemoteConflictError, type RemoteCollection, type RemoteDoc, type SyncDoc } from "./types";

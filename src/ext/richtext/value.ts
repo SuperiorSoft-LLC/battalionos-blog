@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The stored rich-text value and its safe HTML. The value is the Lexical editor state JSON (`{root: {...}}`, the same
 // shape Payload CMS stores), plus `markdown` when it was converted from an older Markdown value, so that text is never
 // lost. The HTML is built here from the JSON by a whitelist of node types: every text is escaped, links and images keep

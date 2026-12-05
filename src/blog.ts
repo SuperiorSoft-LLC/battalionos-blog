@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The blog's own rules, kept out of @battalion/crud: its two definitions, who may do what (a `Can` per person), what a
 // save fills in (author, publishedAt), and the sample data a fresh install starts with. Everything else is the SDK.
 import {

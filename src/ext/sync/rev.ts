@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // Revisions: `<generation>-<hash>`. The generation is the parent's + 1; the hash is FNV-1a (64 bit as two 32-bit
 // halves) of the canonical JSON of (values, deleted, parentRev). Deterministic and the same on every client; no crypto.
 import type { Values } from "./types";

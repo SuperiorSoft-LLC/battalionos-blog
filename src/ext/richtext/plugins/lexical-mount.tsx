@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The Lexical plugin's mount: its own React root inside the host's element, so the host stays framework-free.
 import { createRoot } from "react-dom/client";
 import type { EditorHandle, MountOptions, RichTextValue } from "../contract";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // Generic record rules on top of @battalion/crud, as it is: field options the SDK keeps but does not act on, applied by
 // a store wrapper. `unique: true` (no repeat across records), `slugFrom: "<field>"` (an empty value is made from that
 // field), and a `beforeWrite` hook (change values before the check). Candidates for the SDK (GAPS.md #2, #3, #7).

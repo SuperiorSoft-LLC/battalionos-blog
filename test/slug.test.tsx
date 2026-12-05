@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The slug: made from the title and locked; unlock to edit; re-lock re-derives; a published post's address stays.
 import { BUILTIN_KINDS, CollectionProvider, CreateView, EditView, loadCollection, memoryStore, rulesOf, type CrudRecord } from "@battalion/crud";
 import { act } from "react";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The Sync page (BLOG-SYNC-1): sync the posts with the active connection, both ways; settle conflicts in a side-by-side
 // picker (keep local / keep server / keep both / manual merge); a revision history per post; export and import of the
 // local store. The rules are the generic engine's (src/ext/sync); this page only shows them.

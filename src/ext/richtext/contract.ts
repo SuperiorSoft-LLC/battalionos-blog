@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The rich-text editor plugin contract: any editor (Lexical, a Markdown box, a future one) plugs into a `richtext`
 // field through this, so an app or a user can swap it. Framework-free: a plugin mounts into a DOM element and hands
 // values back; the host never knows how it draws. Generic on purpose (no app words): any collection field can use it,

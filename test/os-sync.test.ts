@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // BLOG-SYNC-2: the sync's OS adapters (keystore secrets, the OS fetch with its origin prompt, what the OS offers) and the
 // background sync on the OS's wake, over a fake OS bridge (the vendored @battalionos/app-api client, OS-GAP-NET-1).
 import { createBos, type Bos } from "@battalionos/app-api";

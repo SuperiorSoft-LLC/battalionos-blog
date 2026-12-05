@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The admin pages. Posts: a table filtered by status (the SDK's `where`), and beside it the chosen post with Edit and
 // Delete; create, edit and the delete confirm open in a dialog. Which buttons show is the provider's `can` (the person's
 // role); the SDK's guarded store refuses the same actions, so hiding a button is never the only guard. Authors: the same

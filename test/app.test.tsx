@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The blog on the SDK's local backend: the seed, the reader (published only, pages, Markdown), the admin per role, and
 // a create that fills slug, author and publishedAt.
 import { createBos, localTransport } from "@battalionos/app-api";

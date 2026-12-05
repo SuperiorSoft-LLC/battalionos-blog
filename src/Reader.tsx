@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The public reader: published posts only (the SDK's `where`), newest first, a few per page (the SDK's Pager), and one
 // post on its own page with the Markdown body rendered by the SDK's markdown kind. Built on the headless list
 // (`useRecordList`) and the provider's displays, so the reader looks like a blog and not like a table.
