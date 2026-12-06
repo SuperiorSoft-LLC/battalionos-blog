@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The Blog's side of collection sync (BLOG-SYNC-1): which stores the generic sync in src/ext/sync works on, and the two
 // blog rules it needs (how "Keep both" names the local copy; the field order of the diff). Everything else is generic.
 // BLOG-SYNC-2: under a BattalionOS that offers them (OS-GAP-NET-1), secrets live in the OS keystore, server calls go through

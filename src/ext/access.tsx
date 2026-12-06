@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Generic access control on top of @battalion/crud, as it is (no SDK change). An app says what the person may do as one
 // function; `guardStore` applies it at the data, and `<PolicyProvider>` / `useCan()` let the app's views hide what is
 // not allowed. Knows no users or roles: the app's `can` closes over its own. Candidate for the SDK (GAPS.md #1).

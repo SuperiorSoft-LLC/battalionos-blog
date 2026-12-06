@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-SYNC-1 integration: the sync engine against a real StarbaseCMS through its normal collections API, with the Blog's
 // own posts definition and checks on the local side. Runs only when a test instance is given (it is skipped otherwise):
 //   STARBASE_TEST_URL=http://127.0.0.1:<port>/api  STARBASE_TEST_USER=<email>  STARBASE_TEST_PASSWORD=<pw>

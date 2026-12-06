@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The `richtext` field kind, registered through the SDK's own extension point like the other ext kinds. Its value is a
 // RichTextValue envelope ({editor, format, body}, contract.ts); the input is whichever editor plugin the app picks
 // (registry.tsx); the display is the safe HTML of the body's format (formats.ts), whatever editor wrote it. Older values

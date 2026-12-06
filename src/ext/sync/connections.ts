@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Server connections: kept in the app's settings (a MetaStore key), their secrets apart in a SecretStore. Under a
 // BattalionOS with OS-GAP-NET-1 the SecretStore is the OS keystore (`keystoreSecrets`, os.ts); elsewhere (an older OS, a
 // plain browser) it is the app's own private store (`appStoreSecrets`).

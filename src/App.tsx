@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Blog: two collections (posts, authors) on @battalion/crud. The person is picked from the authors collection ("Acting
 // as"); their role becomes a `can` policy that the SDK applies to the stores and the views. Four pages: the public
 // reader (published posts only), the posts admin, and for admins the authors admin and the settings (the post editor).

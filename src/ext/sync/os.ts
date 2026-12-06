@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-SYNC-2: the sync's adapters over the OS capabilities a page has since OS-GAP-NET-1 (generic, no blog words):
 // - `keystoreSecrets`: a SecretStore in the OS keystore (`keystore.*`): encrypted at rest, unlocked only in the OS's own
 //   sheet. A secret still kept in the old (app store) SecretStore moves into the keystore on its first read.

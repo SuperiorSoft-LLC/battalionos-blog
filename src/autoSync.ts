@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-SYNC-2: the sync runs by itself on the OS's scheduled wake (`schedule.every`, OS-GAP-NET-1) and when the network
 // changes, with the active connection. A background run never opens an OS sheet (no keystore unlock, no origin prompt): it
 // fails and says why on the Sync page. It never overwrites a post changed on both sides (the engine's rule): those wait for

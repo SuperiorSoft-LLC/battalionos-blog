@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The body formats a rich-text value can be in, and how each is shown: rendering depends on the format only, never on
 // the editor that wrote it. An app adds a format by adding an entry (and an editor plugin that writes it).
 import { markdownText, renderMarkdown } from "../markdown";

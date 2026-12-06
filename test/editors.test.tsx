@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The editor plugin contract (BLOG-EDITOR-1, owner addition): which plugin opens which format, the Markdown plugin's
 // convert step, and swapping editors in the app through the Blog's setting keeps a post's content both ways.
 import { createBos, localTransport } from "@battalionos/app-api";

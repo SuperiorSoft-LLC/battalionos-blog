@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // RemoteCollection over a StarbaseCMS collection, through its normal REST API as it is (no Starbase feature added):
 //   list    GET  <url>/v1/c/<collection>?limit=&cursor=      pages of {items, nextCursor}
 //   get     GET  <url>/v1/c/<collection>/<id>                ETag: "<version>"

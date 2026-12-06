@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-EDITOR-1: the rich-text body. The safe HTML from the editor JSON, the Markdown import, the save/load round trip,
 // the field check, and in the app: an existing Markdown post converted on open (its Markdown kept), saved and rendered;
 // a new post written in the editor with a heading, a list, a link and an image.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-1: a small, safe Markdown renderer for the `markdown` field kind. No dependency, no raw HTML: every character of
 // the source is escaped first, then a subset is turned into markup (headings, paragraphs, emphasis, inline code, code
 // blocks, lists, quotes, rules, links and images). A link or image only keeps an http(s), mailto, relative or `#` url;

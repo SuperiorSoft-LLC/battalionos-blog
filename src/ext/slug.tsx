@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The slug input of a form: made from the title and locked (read-only) by default; the lock button unlocks it to edit.
 // Used through the SDK's `inputs={{ slug: SlugInput }}` seam; the lock is saved with the record as `slugLocked`.
 // A record that already has a published or hand-written slug opens locked but is NOT re-derived (its address does not

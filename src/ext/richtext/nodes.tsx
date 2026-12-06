@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The rich-text document model (Lexical, MIT): the node classes an editor registers, an inline image node, and the
 // Markdown transformers used both for import (an older Markdown value opened in the editor) and for the shortcuts
 // while typing (`## `, `- `, `**bold**`, `[text](url)`, `![alt](url)`, `---`, ``` ``` ```).

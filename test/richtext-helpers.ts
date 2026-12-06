@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Test helpers for the rich-text editor in jsdom: reach the Lexical editor behind a field's contenteditable and write
 // into it the way typing would (an editor update; the editor's change listener hands the value to the form).
 import { $convertFromMarkdownString } from "@lexical/markdown";

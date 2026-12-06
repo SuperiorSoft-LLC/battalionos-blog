@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The default editor plugin: Lexical (MIT), Payload-style (Editor.tsx). It writes the "lexical" format (the editor
 // state JSON) and opens Markdown by converting it on open, keeping the Markdown as the value's `original`. All of its
 // code (and Lexical itself) is one chunk, loaded on the first mount.

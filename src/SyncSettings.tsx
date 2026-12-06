@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Settings: the server connections the Blog syncs with (BLOG-SYNC-1). Each is a StarbaseCMS url, a collection (default
 // `posts`) and how to sign in; the secret (token or password) is kept apart in the SecretStore. One is the active
 // connection of this blog. "Test connection" lists one page of the collection.

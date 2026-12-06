@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The generic modules of src/ext over the vendored SDK, as it is.
 import { BUILTIN_KINDS, checksOf, loadCollection, memoryStore, rulesOf, StoreError, type CrudRecord } from "@battalion/crud";
 import { describe, expect, it } from "vitest";

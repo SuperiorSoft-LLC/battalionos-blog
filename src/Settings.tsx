@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The Blog's settings page (admin): which editor writes post bodies. The choice is kept in the OS's per-app store
 // (`bos.store`, key EDITOR_SETTING); the list is whatever editor plugins the app offers. Posts keep the format they were
 // written in; a post opens in the chosen editor, which converts it (or shows a convert step) when the formats differ.

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MPL-2.0 */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* The blog's look. Every colour and size is a --bl-* token: light below, dark under the OS's dark theme
    (data-bos-scheme, set by @battalion/crud's followOsTheme) or the browser's when the OS says nothing.
    The SDK's views are skinned through its --bcrud-* variables, then a few of its classes. */

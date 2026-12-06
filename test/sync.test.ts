@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // BLOG-SYNC-1: the rev, merge and conflict rules of src/ext/sync, over memory stores, and the Starbase mapping over a
 // fake fetch. The same engine against a real Starbase: sync.starbase.test.ts.
 import { describe, expect, it } from "vitest";

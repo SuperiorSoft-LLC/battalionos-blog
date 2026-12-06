@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // `pnpm build`: the app folder `dist-app/` = app.json + ui/ (the page), the layout a .bosapp holds (as battalionos-files).
 import react from "@vitejs/plugin-react";
 import { copyFileSync, mkdirSync } from "node:fs";
