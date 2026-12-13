@@ -6,11 +6,11 @@
 # Started by pushing a tag v<version> (= app.json's version), or by hand (workflow_dispatch) for app.json's version.
 #
 # Rules:
-#   1. The key comes from CI secrets only, the SAME key the OS release signs with (reused, never generated here):
+#   1. The key comes from CI secrets only: the official APPS publisher key (STORE-1: optional store apps; never generated here):
 #      BOS_UPDATER_PRIVATE_KEY (the Tauri signer's key file content) and BOS_UPDATER_KEY_PASSWORD. Missing -> the run fails.
 #   2. The key reaches scripts/package.mjs through its environment only; it is never printed or written to a file.
-#   3. The package must verify with the OS key: public.key must equal OS_PUBLIC_KEY (tauri.conf.json plugins.updater.pubkey
-#      of BattalionOS, as its base64 line), or nothing is published.
+#   3. The package must verify with the apps publisher key: public.key must equal the committed apps-publisher.pub
+#      (its minisign base64 line; the store catalog lists the same key for this app), or nothing is published.
 #   4. A pre-release (input) is published but not marked latest, so the stable channel (latest/download) does not move.
 name: release
 
@@ -38,7 +38,6 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      OS_PUBLIC_KEY: RWR+I3Q4C9+Kb539H99ssUTgn4LPGxp+iptKLj9977kqzGfssbARIQwf
       IN_PRERELEASE: ${{ inputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
@@ -62,16 +61,17 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - name: Pack and sign with the OS publisher key
+      - name: Pack and sign with the apps publisher key
         env:
           BOS_APP_SIGNING_KEY: ${{ secrets.BOS_UPDATER_PRIVATE_KEY }}
           BOS_APP_SIGNING_KEY_PASSWORD: ${{ secrets.BOS_UPDATER_KEY_PASSWORD }}
           V: ${{ steps.ver.outputs.version }}
         run: |
-          if [ -z "$BOS_APP_SIGNING_KEY" ]; then echo "::error::secret BOS_UPDATER_PRIVATE_KEY is missing in this repo: set it to the OS updater key (the one BattalionOS releases sign with)"; exit 1; fi
+          if [ -z "$BOS_APP_SIGNING_KEY" ]; then echo "::error::secret BOS_UPDATER_PRIVATE_KEY is missing in this repo: set it to the apps publisher key (apps-publisher.key)"; exit 1; fi
           node scripts/package.mjs --out out --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/"
           got=$(tr -d '\r\n' < out/public.key)
-          if [ "$got" != "$OS_PUBLIC_KEY" ]; then echo "::error::signed with key $got, not the OS publisher key: the OS would refuse this package"; exit 1; fi
+          want=$(tr -d '\r\n' < apps-publisher.pub)
+          if [ "$got" != "$want" ]; then echo "::error::signed with key $got, not the apps publisher key (apps-publisher.pub): the store would refuse this package"; exit 1; fi
       - name: Publish release v<version>
         env:
           V: ${{ steps.ver.outputs.version }}
